@@ -13,7 +13,7 @@ export default async function KtvHome({ profile }: { profile: Profile }) {
   const supabase = await createClient();
   await supabase.rpc("ktv_auto_accept"); // đến giờ hẹn mà chưa xác nhận -> hệ thống tự nhận
   const today = todayVn();
-  const [{ data: rows }, { data: att }, { data: branch }, { data: cfg }, { data: openData }] = await Promise.all([
+  const [{ data: rows }, { data: att }, { data: branch }, { data: cfg }, { data: openData }, { data: upData }] = await Promise.all([
     supabase.rpc("ktv_my_day", { p_date: today }),
     supabase
       .from("staff_attendance")
@@ -24,7 +24,12 @@ export default async function KtvHome({ profile }: { profile: Profile }) {
     profile.branch_id ? supabase.from("branches").select("name").eq("id", profile.branch_id).maybeSingle() : Promise.resolve({ data: null }),
     payrollSettings(),
     supabase.rpc("ktv_open_bookings", { p_days: 14 }),
+    supabase.rpc("ktv_my_upcoming", { p_days: 14 }),
   ]);
+  const upcoming = (upData ?? []) as Upcoming[];
+  // nhóm theo ngày (giờ Việt Nam)
+  const vnDay = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600000).toISOString().slice(0, 10);
+  const upDays = [...new Set(upcoming.map((u) => vnDay(u.start_at)))];
   const open = (openData ?? []) as OpenBooking[];
   const list = ((rows ?? []) as MyDayRow[]).map((r) => ({ ...r, card_balance: Number(r.card_balance), debt: Number(r.debt) }));
   // đang làm lên đầu, rồi chờ / đã nhận theo giờ, xong xuống cuối
@@ -121,7 +126,60 @@ export default async function KtvHome({ profile }: { profile: Profile }) {
             );
           })}
         </ul>
+
+        <div className="flex items-baseline justify-between pt-2">
+          <h2 className="text-[17px] font-bold">Lịch sắp tới của tôi</h2>
+          <span className="text-[13px] text-[#646464]">{upcoming.length} lịch · 14 ngày tới</span>
+        </div>
+        {upcoming.length === 0 ? (
+          <div className="rounded-2xl bg-white p-4 text-center text-sm text-[#646464]">Chưa có lịch nào từ ngày mai.</div>
+        ) : (
+          <div className="space-y-3 pb-4">
+            {upDays.map((d) => (
+              <div key={d} className="space-y-2">
+                <p className="text-[13px] font-semibold text-[#5E4B30]">{weekdayShort(d)}</p>
+                <ul className="space-y-2">
+                  {upcoming
+                    .filter((u) => vnDay(u.start_at) === d)
+                    .map((u) => (
+                      <li key={u.appointment_id}>
+                        <Link href={`/quan-ly/ktv/lich/${u.appointment_id}`} className="flex gap-3 rounded-[14px] bg-white p-3">
+                          <span className="w-[52px] shrink-0 text-[15px] font-bold text-navy">{formatTime(u.start_at)}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] font-semibold">{u.customer_name}</span>
+                            <span className="block text-[13px] text-[#646464]">
+                              {u.is_consultation ? "Chưa chọn liệu trình · hẹn tư vấn" : `${u.services}${u.minutes ? ` · ${u.minutes} phút` : ""}`}
+                            </span>
+                          </span>
+                          <span
+                            className={`self-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold ${
+                              u.cancel_pending ? "bg-[#FFF1D6] text-[#7A5A12]" : u.ktv_confirmed_at ? "bg-[#E4F2E9] text-[#1F5E3A]" : "bg-cream text-navy"
+                            }`}
+                          >
+                            {u.cancel_pending ? (u.cancel_pending === "delete" ? "Chờ duyệt xoá" : "Chờ duyệt huỷ") : u.ktv_confirmed_at ? "Đã nhận" : "Chờ xác nhận"}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+            <p className="text-xs text-[#646464]">Bấm vào lịch → kéo xuống cuối → &quot;Xin huỷ / xoá lịch&quot; để gửi chủ spa duyệt.</p>
+          </div>
+        )}
       </div>
     </div>
   );
 }
+
+type Upcoming = {
+  appointment_id: string;
+  start_at: string;
+  status: string;
+  customer_name: string;
+  services: string;
+  minutes: number;
+  ktv_confirmed_at: string | null;
+  is_consultation: boolean;
+  cancel_pending: "cancel" | "delete" | null;
+};
