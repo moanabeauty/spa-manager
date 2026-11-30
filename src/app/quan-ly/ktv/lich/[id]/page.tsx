@@ -71,7 +71,7 @@ export default async function KtvAppointmentPage({ params }: { params: Promise<{
       .eq("id", id)
       .maybeSingle(),
     supabase.rpc("ktv_customer_view", { p_appt: id }),
-    supabase.from("services").select("id, name, name_en, duration_minutes, branch_id, service_categories(name)").eq("is_active", true).order("name_en"),
+    supabase.from("services").select("id, name, name_en, internal_name, duration_minutes, branch_id, service_categories(name)").eq("is_active", true).order("name_en"),
     supabase.rpc("ktv_payment_options", { p_appt: id }),
   ]);
   if (!appt || error) {

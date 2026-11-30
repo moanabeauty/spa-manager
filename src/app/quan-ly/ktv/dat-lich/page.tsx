@@ -14,7 +14,7 @@ export default async function KtvBookingPage() {
   if (!profile) return null;
   const [{ data: branches }, { data: svcs }] = await Promise.all([
     activeBranches(),
-    supabase.from("services").select("id, name, name_en, duration_minutes, branch_id, service_categories(name, sort_order)").eq("is_active", true),
+    supabase.from("services").select("id, name, name_en, internal_name, duration_minutes, branch_id, service_categories(name, sort_order)").eq("is_active", true),
   ]);
   const list = (branches ?? []) as { id: string; name: string; max_per_slot: number | null }[];
   const ownBranchOnly = profile.role === "technician" || profile.role === "warehouse";

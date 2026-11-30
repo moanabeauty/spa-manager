@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { normalizeText, textMatch } from "@/lib/format";
 
-export type PickService = { id: string; name: string; name_en: string | null; duration_minutes: number; branch_id: string | null; category: string | null };
+export type PickService = { id: string; name: string; name_en: string | null; internal_name?: string | null; duration_minutes: number; branch_id: string | null; category: string | null };
 export type Pick = { serviceId: string; itemId: string | null; label: string; minutes: number };
 type Combo = { item_id: string; package_name: string; label: string; left_qty: number | null; service_id: string };
 
@@ -49,12 +49,17 @@ export default function ServicePicker({
   const local = services.filter((s) => s.branch_id === null || s.branch_id === branchId);
   const comboIds = new Set(combos.map((c) => c.service_id));
   const nq = normalizeText(q.trim());
-  const match = (s: PickService) => !nq || textMatch(`${s.name} ${s.name_en ?? ""}`, nq);
+  const match = (s: PickService) => !nq || textMatch(`${s.name} ${s.name_en ?? ""} ${s.internal_name ?? ""}`, nq);
   const others = local.filter((s) => !comboIds.has(s.id) && match(s));
   // gom combo theo phần (1 phần có thể dùng nhiều dịch vụ)
   const comboRows = combos.filter((c) => byId.has(c.service_id) && match(byId.get(c.service_id)!));
 
   const label = (s: PickService) => s.name_en || s.name;
+  /** Chú thích cho KTV: tên tiếng Việt – tên nội bộ (VD: Peel mụn lưng, body – Peel mụn lưng tảo Zena) */
+  const note = (s: PickService) => {
+    const parts = [s.name_en ? s.name : null, s.internal_name && s.internal_name !== s.name ? s.internal_name : null].filter(Boolean);
+    return parts.length ? parts.join(" – ") : null;
+  };
   const choose = (s: PickService, itemId: string | null) => {
     const p = { serviceId: s.id, itemId, label: label(s), minutes: s.duration_minutes };
     if (onToggle) onToggle(p);
@@ -80,6 +85,7 @@ export default function ServicePicker({
             >
               <span className="min-w-0">
                 <span className="block font-semibold">{label(s)}</span>
+                {note(s) && <span className={`block text-xs ${on ? "text-white/90" : "text-ink/80"}`}>{note(s)}</span>}
                 <span className={`block text-xs ${on ? "text-white/80" : "text-[#646464]"}`}>{c.package_name} · {c.label}</span>
               </span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-white/20" : "bg-beige text-[#5E4B30]"}`}>
@@ -100,6 +106,7 @@ export default function ServicePicker({
             >
               <span className="min-w-0">
                 <span className="block font-medium">{label(s)}</span>
+                {note(s) && <span className={`block text-xs ${on ? "text-white/90" : "text-ink/80"}`}>{note(s)}</span>}
                 <span className={`block text-xs ${on ? "text-white/80" : "text-[#646464]"}`}>{s.category ? `${s.category} · ` : ""}{s.duration_minutes} phút</span>
               </span>
             </button>
