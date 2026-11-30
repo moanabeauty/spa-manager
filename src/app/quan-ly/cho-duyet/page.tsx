@@ -37,7 +37,7 @@ export default async function ApprovalsPage() {
     .order("created_at");
   if (!O) discQ = discQ.eq("kind", "debt");
 
-  const [discR, vouR, attR, otR, earlyR, fixR, leaveR, chgR, reqR, branchR, countR, recR, mkR, staffR, cfgR, cfmR, pkgR, pkgCostR] = await Promise.all([
+  const [discR, vouR, attR, otR, earlyR, fixR, leaveR, chgR, reqR, branchR, countR, recR, mkR, staffR, cfgR, cfmR, pkgR, pkgCostR, apcR] = await Promise.all([
     discQ,
     supabase
       .from("cashbook_entries")
@@ -107,6 +107,13 @@ export default async function ApprovalsPage() {
           .order("submitted_at")
       : none,
     O ? supabase.rpc("pending_package_costs") : none,
+    O
+      ? supabase
+          .from("appointment_cancel_requests")
+          .select("id, appointment_id, kind, reason, customer_name, appt_start, summary, branch_id, created_at, requester:profiles!appointment_cancel_requests_requested_by_fkey(full_name)")
+          .eq("status", "pending")
+          .order("created_at")
+      : none,
   ]);
 
   const disc = (discR.data ?? []) as unknown as {
@@ -159,12 +166,19 @@ export default async function ApprovalsPage() {
     ((pkgCostR.data ?? []) as { package_id: string; cost: number; missing: number; unlimited: boolean; retail: number }[]).map((c) => [c.package_id, c]),
   );
 
+  const apc = (apcR.data ?? []) as unknown as {
+    id: string; appointment_id: string | null; kind: "cancel" | "delete"; reason: string; customer_name: string | null;
+    appt_start: string | null; summary: string | null; branch_id: string | null; created_at: string; requester: Named;
+  }[];
+
   const total =
+    apc.length +
     pkgs.length +
     confirms.length +
     disc.length + vouchers.length + att.length + ot.length + early.length + fixes.length + leaves.length + changes.length + stockReqs.length + counts.length + receipts.length + posts.length;
 
   const jump = [
+    { id: "huy-lich", label: "Huỷ / xoá lịch", n: apc.length },
     { id: "giam-gia", label: O ? "Giảm giá & cho nợ" : "Cho nợ", n: disc.length },
     { id: "thu-chi", label: "Thu chi tiền mặt", n: vouchers.length },
     { id: "cham-cong", label: "Chấm công & tăng ca", n: att.length + ot.length },
@@ -197,6 +211,31 @@ export default async function ApprovalsPage() {
             </a>
           ))}
         </nav>
+      )}
+
+      {apc.length > 0 && (
+        <Section id="huy-lich" title="KTV xin huỷ / xoá lịch hẹn">
+          {apc.map((r) => (
+            <div key={r.id} className={item}>
+              <div className="flex flex-wrap justify-between gap-2">
+                <p className="font-semibold text-navy">
+                  <span className={r.kind === "delete" ? "text-[#8A2323]" : ""}>{r.kind === "delete" ? "XOÁ lịch" : "HUỶ lịch"}</span> · {r.customer_name ?? "Khách"}
+                  {r.appt_start ? ` · ${when(r.appt_start)}` : ""}
+                </p>
+                <span className="text-xs text-ink/60">{when(r.created_at)}</span>
+              </div>
+              {r.summary && <p className="text-xs text-ink/70">{r.summary}</p>}
+              <p className="text-xs">
+                Lý do: <b>{r.reason}</b> · {r.requester?.full_name ?? "KTV"}
+                {r.branch_id ? ` · ${bname.get(r.branch_id) ?? ""}` : ""}
+              </p>
+              <p className="text-[11px] text-ink/55">
+                {r.kind === "delete" ? "Duyệt = xoá hẳn lịch khỏi hệ thống." : "Duyệt = lịch chuyển \"Đã huỷ\", vẫn lưu trong lịch sử khách."}
+              </p>
+              <ReviewButtons fn="review_appointment_cancel" args={{ p_id: r.id }} withNote />
+            </div>
+          ))}
+        </Section>
       )}
 
       {disc.length > 0 && (

@@ -157,7 +157,11 @@ export default function ProcedureRunner(props: {
     }
     if (action === "finish" && !choices) {
       // xem trước sản phẩm sẽ trừ rồi mới hoàn thành
-      if (total > 0 && stepsDone < total && !confirm(`Còn ${total - stepsDone} bước chưa bấm xong. Vẫn hoàn thành buổi?`)) return;
+      const notes: string[] = [];
+      if (total > 0 && stepsDone < total) notes.push(`Còn ${total - stepsDone} bước chưa bấm xong.`);
+      const left = Math.round(plannedMinutes - spentMin);
+      if (startedAt && left >= 1) notes.push(`Kết thúc sớm ${left} phút so với dự kiến – thời gian còn lại sẽ được trả lại cho lịch spa.`);
+      if (notes.length && !confirm(`${notes.join("\n")}\nVẫn hoàn thành buổi?`)) return;
       setError(null);
       return setFinishing(true);
     }

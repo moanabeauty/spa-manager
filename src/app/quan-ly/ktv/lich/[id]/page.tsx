@@ -5,6 +5,7 @@ import { formatShortDate, formatTime, formatVnd } from "@/lib/format";
 import { CARD_ALERT, COMBO_ALERT } from "@/lib/ktv";
 import type { PickService } from "../../ServicePicker";
 import DetailActions, { type BookedRow } from "./DetailActions";
+import CancelRequest, { type CancelReq } from "./CancelRequest";
 import PaymentChoice, { type PayOptions } from "./PaymentChoice";
 import SessionPhotos from "@/components/SessionPhotos";
 import PhotoHistory from "@/components/PhotoHistory";
@@ -62,7 +63,7 @@ export default async function KtvAppointmentPage({ params }: { params: Promise<{
   if (profile?.role === "marketing") redirect("/quan-ly/marketing"); // Marketing không xem khách hàng
   if (!profile) return null;
 
-  const [{ data: appt }, { data: view, error }, { data: svcs }, { data: payOpts }] = await Promise.all([
+  const [{ data: appt }, { data: view, error }, { data: svcs }, { data: payOpts }, { data: cancelReqs }] = await Promise.all([
     supabase
       .from("appointments")
       .select(
@@ -73,6 +74,13 @@ export default async function KtvAppointmentPage({ params }: { params: Promise<{
     supabase.rpc("ktv_customer_view", { p_appt: id }),
     supabase.from("services").select("id, name, name_en, internal_name, duration_minutes, branch_id, service_categories(name)").eq("is_active", true).order("name_en"),
     supabase.rpc("ktv_payment_options", { p_appt: id }),
+    supabase
+      .from("appointment_cancel_requests")
+      .select("id, kind, reason, status, review_note, reviewed_at, created_at")
+      .eq("appointment_id", id)
+      .neq("status", "withdrawn")
+      .order("created_at", { ascending: false })
+      .limit(1),
   ]);
   if (!appt || error) {
     return (
@@ -241,6 +249,14 @@ export default async function KtvAppointmentPage({ params }: { params: Promise<{
               </Link>
             ))}
           </div>
+        )}
+
+        {!closed && profile.role === "technician" && (
+          <CancelRequest
+            appointmentId={a.id}
+            last={((cancelReqs ?? []) as CancelReq[])[0] ?? null}
+            started={a.appointment_services.some((s) => s.is_active && s.work_started_at)}
+          />
         )}
 
         <p className="flex items-center gap-1.5 text-xs text-[#646464]">
