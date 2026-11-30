@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { autoPickCustomer } from "@/lib/customerSearch";
-import { normalizePhone, todayVn, vnDateTime, vnError } from "@/lib/format";
+import { formatVnd, normalizePhone, todayVn, vnDateTime, vnError } from "@/lib/format";
 import { addDays, daySlots, peakLoad, toIntervals, type Interval } from "@/lib/calendar";
 import { nowVnHHMM, weekdayShort, weekdayTiny } from "@/lib/ktv";
 import ServicePicker, { type Pick, type PickService } from "../ServicePicker";
@@ -183,15 +183,16 @@ export default function KtvBookingForm({
         <section className="space-y-1.5">
           <label htmlFor="kh" className="text-[13px] font-semibold">Khách hàng</label>
           {customer ? (
+            <>
             <div className="flex items-center justify-between rounded-xl bg-white px-3.5 py-3 ring-2 ring-navy">
               <span>
                 <b className="block text-[15px]">{customer.full_name}</b>
-                <span className="text-xs text-[#646464]">
-                  {[customer.code, customer.packages_left ? `combo còn ${customer.packages_left} buổi` : "", Number(customer.card_balance) > 0 ? "có thẻ" : ""].filter(Boolean).join(" · ")}
-                </span>
+                <span className="text-xs text-[#646464]">{customer.code}</span>
               </span>
               <button className="text-sm font-semibold text-navy underline" onClick={() => { setCustomer(null); setPicks([]); }}>Đổi</button>
             </div>
+            <CustomerBalance customerId={customer.id} cardBalance={Number(customer.card_balance ?? 0)} />
+            </>
           ) : isNew ? (
             <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-beige-dark">
               <p className="text-xs text-[#646464]">Khách mới: chỉ cần tên – số điện thoại có thể để trống</p>
@@ -214,6 +215,11 @@ export default function KtvBookingForm({
                     <li key={c.id}>
                       <button className="w-full px-3.5 py-2.5 text-left text-sm hover:bg-cream" onClick={() => setCustomer(c)}>
                         <b>{c.full_name}</b> <span className="text-xs text-[#646464]">{c.code}</span>
+                        {(Number(c.card_balance) > 0 || Number(c.packages_left) > 0) && (
+                          <span className="block text-xs text-[#646464]">
+                            {[Number(c.card_balance) > 0 ? `Thẻ ${formatVnd(Number(c.card_balance))}` : "", Number(c.packages_left) > 0 ? `Combo còn ${c.packages_left} buổi` : ""].filter(Boolean).join(" · ")}
+                          </span>
+                        )}
                       </button>
                     </li>
                   ))}
@@ -331,6 +337,68 @@ export default function KtvBookingForm({
           </button>
         </div>
       </div>
+      </div>
+    </div>
+  );
+}
+
+type ComboLeft = { item_id: string; package_name: string; label: string; left_qty: number | null };
+
+/** Số dư thẻ + các buổi combo còn lại chưa dùng của khách (KTV xem để tư vấn) */
+function CustomerBalance({ customerId, cardBalance }: { customerId: string; cardBalance: number }) {
+  const [rows, setRows] = useState<ComboLeft[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    setRows(null);
+    createClient()
+      .rpc("customer_combo_services", { p_customer: customerId })
+      .then(({ data }) => {
+        if (off) return;
+        // 1 phần combo có thể dùng nhiều dịch vụ → gom theo phần
+        const seen = new Map<string, ComboLeft>();
+        for (const r of (data ?? []) as ComboLeft[]) if (!seen.has(r.item_id)) seen.set(r.item_id, r);
+        setRows([...seen.values()]);
+      });
+    return () => {
+      off = true;
+    };
+  }, [customerId]);
+
+  const groups = new Map<string, ComboLeft[]>();
+  for (const r of rows ?? []) groups.set(r.package_name, [...(groups.get(r.package_name) ?? []), r]);
+  const lowCard = cardBalance > 0 && cardBalance < 2_000_000;
+
+  return (
+    <div className="space-y-2 rounded-xl bg-white px-3.5 py-3 text-sm ring-1 ring-beige-dark">
+      <p className="flex items-center justify-between gap-2">
+        <span className="font-semibold">Số dư thẻ</span>
+        <span className={`font-semibold ${lowCard ? "text-[#B3261E]" : ""}`}>{cardBalance > 0 ? formatVnd(cardBalance) : "Không có"}</span>
+      </p>
+      {lowCard && <p className="text-xs text-[#B3261E]">Thẻ dưới 2.000.000đ – tư vấn nạp thêm</p>}
+      <div className="border-t border-beige pt-2">
+        <p className="font-semibold">Combo còn buổi</p>
+        {rows === null ? (
+          <p className="text-xs text-[#646464]">Đang tải…</p>
+        ) : rows.length === 0 ? (
+          <p className="text-xs text-[#646464]">Không có combo còn buổi</p>
+        ) : (
+          [...groups.entries()].map(([pkg, items]) => (
+            <div key={pkg} className="pt-1.5">
+              <p className="text-xs font-bold uppercase tracking-wide text-brown">{pkg}</p>
+              {items.map((i) => {
+                const low = i.left_qty !== null && i.left_qty < 3;
+                return (
+                  <p key={i.item_id} className="flex justify-between gap-3 text-[13px]">
+                    <span className="min-w-0">{i.label}</span>
+                    <span className={`shrink-0 font-semibold ${low ? "text-[#B3261E]" : ""}`}>
+                      {i.left_qty === null ? "không giới hạn" : `còn ${i.left_qty} buổi`}
+                    </span>
+                  </p>
+                );
+              })}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
