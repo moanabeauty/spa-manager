@@ -37,7 +37,7 @@ export default async function ApprovalsPage() {
     .order("created_at");
   if (!O) discQ = discQ.eq("kind", "debt");
 
-  const [discR, vouR, attR, otR, earlyR, fixR, leaveR, chgR, reqR, branchR, countR, recR, mkR, staffR, cfgR, cfmR, pkgR, pkgCostR, apcR] = await Promise.all([
+  const [discR, vouR, attR, otR, earlyR, fixR, leaveR, chgR, reqR, branchR, countR, recR, mkR, staffR, cfgR, cfmR, pkgR, pkgCostR, apcR, scR] = await Promise.all([
     discQ,
     supabase
       .from("cashbook_entries")
@@ -114,6 +114,11 @@ export default async function ApprovalsPage() {
           .eq("status", "pending")
           .order("created_at")
       : none,
+    supabase
+      .from("session_charge_requests")
+      .select("id, appointment_id, summary, card_amount, branch_id, created_at, customers(full_name, code), appointments(start_at)")
+      .eq("status", "pending")
+      .order("created_at"),
   ]);
 
   const disc = (discR.data ?? []) as unknown as {
@@ -171,13 +176,28 @@ export default async function ApprovalsPage() {
     appt_start: string | null; summary: string | null; branch_id: string | null; created_at: string; requester: Named;
   }[];
 
+  const sc = (scR.data ?? []) as unknown as {
+    id: string; appointment_id: string; summary: string | null; card_amount: number; branch_id: string | null; created_at: string;
+    customers: { full_name: string; code: string | null } | null; appointments: { start_at: string } | null;
+  }[];
+  const scPrev = new Map(
+    await Promise.all(
+      sc.map(async (r) => {
+        const { data } = await supabase.rpc("session_charge_preview", { p_appt: r.appointment_id });
+        return [r.id, (data ?? []) as { aps_id: string; service_name: string; pay_with: string; amount: number; package_name: string | null; left_qty: number | null; technician: string | null; card_balance: number }[]] as const;
+      }),
+    ),
+  );
+
   const total =
+    sc.length +
     apc.length +
     pkgs.length +
     confirms.length +
     disc.length + vouchers.length + att.length + ot.length + early.length + fixes.length + leaves.length + changes.length + stockReqs.length + counts.length + receipts.length + posts.length;
 
   const jump = [
+    { id: "tru-the", label: "Trừ thẻ / combo", n: sc.length },
     { id: "huy-lich", label: "Huỷ / xoá lịch", n: apc.length },
     { id: "giam-gia", label: O ? "Giảm giá & cho nợ" : "Cho nợ", n: disc.length },
     { id: "thu-chi", label: "Thu chi tiền mặt", n: vouchers.length },
@@ -211,6 +231,50 @@ export default async function ApprovalsPage() {
             </a>
           ))}
         </nav>
+      )}
+
+      {sc.length > 0 && (
+        <Section id="tru-the" title="Trừ thẻ / buổi combo sau buổi làm">
+          {sc.map((r) => {
+            const rows = scPrev.get(r.id) ?? [];
+            const need = rows.reduce((t, x) => t + Number(x.amount ?? 0), 0);
+            const bal = Number(rows[0]?.card_balance ?? 0);
+            return (
+              <div key={r.id} className={item}>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <p className="font-semibold text-navy">
+                    {r.customers?.full_name ?? "Khách"} {r.customers?.code ? <span className="text-xs font-normal text-ink/60">{r.customers.code}</span> : null}
+                    {r.appointments?.start_at ? ` · ${when(r.appointments.start_at)}` : ""}
+                  </p>
+                  <span className="text-xs text-ink/60">{when(r.created_at)}</span>
+                </div>
+                {rows.map((x) => (
+                  <p key={x.aps_id} className="flex justify-between gap-3 text-xs">
+                    <span>
+                      <b>{x.service_name}</b>
+                      {x.technician ? ` · ${x.technician}` : ""}
+                    </span>
+                    <span className="shrink-0">
+                      {x.pay_with === "card" ? `Trừ thẻ ${formatVnd(Number(x.amount))}` : `Trừ 1 buổi ${x.package_name ?? "combo"}${x.left_qty !== null ? ` (còn ${x.left_qty})` : ""}`}
+                    </span>
+                  </p>
+                ))}
+                {need > 0 && (
+                  <p className={`text-xs ${need > bal ? "font-semibold text-[#8A2323]" : "text-ink/70"}`}>
+                    Số dư thẻ {formatVnd(bal)} → còn {formatVnd(bal - need)}
+                    {need > bal ? " · KHÔNG ĐỦ số dư – bấm Không duyệt, thu ở màn Thu tiền" : ""}
+                  </p>
+                )}
+                <p className="text-[11px] text-ink/55">
+                  Duyệt = hệ thống tự lập hoá đơn và trừ thẻ / buổi combo. Không duyệt = không trừ, lễ tân thu ở màn{" "}
+                  <Link className="underline" href={`/quan-ly/thu-tien?lich=${r.appointment_id}`}>Thu tiền</Link>.
+                  {r.branch_id ? ` · ${bname.get(r.branch_id) ?? ""}` : ""}
+                </p>
+                <ReviewButtons fn="review_session_charge" args={{ p_id: r.id }} withNote />
+              </div>
+            );
+          })}
+        </Section>
       )}
 
       {apc.length > 0 && (
