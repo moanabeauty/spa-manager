@@ -34,8 +34,8 @@ begin
   if p_start_at > now() + interval '60 days' then
     raise exception 'Chỉ đặt được lịch trong vòng 60 ngày tới';
   end if;
-  if v_min < 9 * 60 or v_min > 19 * 60 + 30 or v_min % 30 <> 0 or extract(second from v_local) <> 0 then
-    raise exception 'Giờ đặt từ 9:00 đến 19:30, mỗi suất cách nhau 30 phút';
+  if v_min < 9 * 60 or v_min > 17 * 60 or v_min % 30 <> 0 or extract(second from v_local) <> 0 then
+    raise exception 'Giờ đặt trên web từ 9:00 đến 17:00, mỗi suất cách nhau 30 phút';
   end if;
 
   -- chống spam: mỗi SĐT tối đa 3 lịch online đang chờ; toàn hệ thống tối đa 30 lịch từ web / giờ

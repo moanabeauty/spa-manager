@@ -5,10 +5,10 @@ import { SITE, BRANCHES } from '../site.mjs';
 import { esc, page } from '../layout.mjs';
 import { banner, zaloButtons } from '../parts.mjs';
 
-// Suất 30 phút từ 9:00 đến 19:30 (giống app)
+// Suất 30 phút từ 9:00 đến 17:00 (mở cửa 9:00 – 18:00, suất cuối để kịp làm xong trước giờ đóng cửa)
 export const SLOTS = (() => {
   const out = [];
-  for (let m = 9 * 60; m <= 19 * 60 + 30; m += 30) out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  for (let m = 9 * 60; m <= 17 * 60; m += 30) out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
   return out;
 })();
 
