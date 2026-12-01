@@ -144,28 +144,30 @@ export const MONTH_PROMOS = {
     title: 'Glow Cô Dâu',
     intro: 'Làn da rạng rỡ trong ngày trọng đại cần được chuẩn bị từ sớm. Hai lộ trình Glow Cô Dâu giúp da sạch, sáng và căng bóng dần qua từng buổi — chuyên viên Moana tư vấn lịch hẹn theo ngày cưới của bạn.',
     image: 'glow-co-dau-1',
+    // Trang riêng cho tìm kiếm "chăm sóc da cô dâu trước cưới" (luôn giữ; hết ưu đãi thì ẩn giá)
+    page: '/cham-soc-da-co-dau',
   },
   items: [
     {
-      group: 'bridal', name: 'Glow Cô Dâu Level 1', image: 'glow-co-dau-2',
+      group: 'bridal', name: 'Glow Cô Dâu Level 1', image: 'glow-co-dau-2', alt: 'Cô dâu chú rể khiêu vũ — chăm sóc da cô dâu Glow Cô Dâu Level 1 tại Moana Beauty',
       tagline: 'Chăm da trong quá trình cưới',
       items: ['2 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
       sessions: 6, listPrice: 11400000, price: 6000000,
     },
     {
-      group: 'bridal', name: 'Glow Cô Dâu Level 2', image: 'glow-co-dau-3',
+      group: 'bridal', name: 'Glow Cô Dâu Level 2', image: 'glow-co-dau-3', alt: 'Làn da cô dâu rạng rỡ ngày cưới — Glow Cô Dâu Level 2 tại Moana Beauty',
       tagline: 'Khởi động trước ngày cưới 1 tháng',
       items: ['3 Detox Skin', '3 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
       sessions: 10, listPrice: 16600000, price: 9900000,
     },
     {
-      group: 'skin', name: 'Gói Bloom Skin', image: 'bloom-skin',
+      group: 'skin', name: 'Gói Bloom Skin', image: 'bloom-skin', alt: 'Làn da sáng mịn, căng bóng — Gói Bloom Skin tại Moana Beauty',
       tagline: 'Da sáng mịn, căng bóng cho mùa tiệc cuối năm',
       items: ['2 Photoskin', '2 Peel', '2 Phi kim MTS'],
       sessions: 6, listPrice: 11400000, price: 6000000,
     },
     {
-      group: 'skin', name: 'Gói Skin Booster', image: 'skin-booster',
+      group: 'skin', name: 'Gói Skin Booster', image: 'skin-booster', alt: 'Làn da cấp ẩm căng mọng — Gói Skin Booster tại Moana Beauty',
       tagline: 'Cấp ẩm sâu, da căng bóng từ bên trong',
       items: ['3 Skin Booster căng bóng', '1 Detox Skin'],
       sessions: 4, listPrice: 12650000, price: 9820000,

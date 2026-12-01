@@ -1,3 +1,4 @@
+import { MONTH_PROMOS } from '../site.mjs';
 import { SITE, BRANCHES, BRANDS, GROUPS, FEATURED, HOME_PRODUCTS, SHOW_COMBOS } from '../site.mjs';
 import { esc, page, zaloIcon } from '../layout.mjs';
 import { niceName, prodSlug, svcSlug } from '../util.mjs';
@@ -25,7 +26,10 @@ export function renderHome(data, buildId) {
   const picked = HOME_PRODUCTS.map((sku) => products.find((p) => p.sku === sku)).filter(Boolean);
   for (const p of products) { if (picked.length >= 4) break; if (!picked.includes(p)) picked.push(p); }
 
+  const bridalNews = MONTH_PROMOS?.bridal?.page && !(MONTH_PROMOS.until < new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10))
+    ? [{ label: 'Ưu đãi', title: 'Glow Cô Dâu — chăm sóc da trước cưới', text: MONTH_PROMOS.bridal.intro, href: MONTH_PROMOS.bridal.page }] : [];
   const news = [
+    ...bridalNews,
     ...(data.promotions || []).map((p) => ({ label: 'Ưu đãi', title: p.name, text: p.description, href: '/promotion#uu-dai' })),
     ...(data.posts || []).map((p) => ({ label: p.kind === 'new_treatment' ? 'Liệu trình mới' : 'Beauty Vlog', title: p.title, text: p.summary, href: `/beauty-vlog/${p.slug}`, cover: p.cover_url })),
   ].slice(0, 3);

@@ -466,3 +466,17 @@ a:hover { color: var(--navy-2); }
 @media (max-width: 1100px) { .mpromo { grid-template-columns: 1fr; } .mpromo-img img { aspect-ratio: 3 / 2; height: auto; } }
 @media (max-width: 760px) { .bridal, .grid-mpromos { grid-template-columns: 1fr; } .bridal-img img { aspect-ratio: 3 / 2; } }
 .mpromo-group { margin: 0 0 20px; font-weight: 400; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; }
+.bridal-hero { padding-top: 16px; padding-bottom: 72px; }
+.bridal-hero .bridal-title { font-size: clamp(28px, 3.6vw, 40px); }
+.bridal-hero .bridal-text p { max-width: 560px; }
+.rows-text { max-width: 820px; }
+.rows-text p { margin: 0 0 14px; }
+.faq > * { max-width: 900px; }
+.faq-item { border-top: 1px solid var(--line); padding: 16px 0; }
+.faq-item:last-of-type { border-bottom: 1px solid var(--line); }
+.faq-item summary { cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary h3 { display: inline; margin: 0; font-weight: 400; font-size: 16px; }
+.faq-item summary::after { content: '+'; float: right; font-size: 20px; line-height: 1; }
+.faq-item[open] summary::after { content: '–'; }
+.faq-item p { margin: 12px 0 0; max-width: 760px; }

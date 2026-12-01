@@ -1,6 +1,6 @@
 // Trang Liệu trình, Promotion (ưu đãi theo tháng + các gói/combo), Bảng giá (+ trang chi tiết).
 // Giá liệu trình & gói CHỈ hiện ở trang Bảng giá (quy ước đã chốt). Trên web, "combo" trong app được gọi là Promotion.
-import { SITE, GROUPS, COMBO_IMAGES, SERVICE_IMAGES, SHOW_COMBOS, MONTH_PROMOS } from '../site.mjs';
+import { SITE, GROUPS, COMBO_IMAGES, SERVICE_IMAGES, SHOW_COMBOS, MONTH_PROMOS, BRANCHES } from '../site.mjs';
 import { esc, page } from '../layout.mjs';
 import { banner, crumbs, ctaBand, zaloButtons } from '../parts.mjs';
 import { slugify, img, money, webText, svcName, titleEn, svcSlug, pkgSlug, paragraphs, fmtDate } from '../util.mjs';
@@ -181,27 +181,27 @@ ${ctaBand()}`;
 
 // ---------- /promotion ----------
 const vnd = (n) => `${Number(n).toLocaleString('vi-VN')}đ`;
-const monthPromoCard = (p) => `
+const promoActive = () => !!MONTH_PROMOS?.items?.length && !(MONTH_PROMOS.until && MONTH_PROMOS.until < new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
+const monthPromoCard = (p, showPrice = true) => `
     <article class="mpromo">
-      <div class="mpromo-img">${img(p.image, p.name, { sizes: '(min-width: 900px) 50vw, 100vw' })}</div>
+      <div class="mpromo-img">${img(p.image, p.alt || p.name, { sizes: '(min-width: 900px) 50vw, 100vw' })}</div>
       <div class="mpromo-body">
         <p class="label">${p.sessions} buổi</p>
         <h3 class="mpromo-title">${esc(p.name)}</h3>
         ${p.tagline ? `<p class="mpromo-tag">${esc(p.tagline)}</p>` : ''}
         <ul class="combo-items big">${p.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
         ${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ''}
-        <div class="mpromo-price">
+        ${showPrice ? `<div class="mpromo-price">
           ${p.listPrice ? `<s class="muted">${vnd(p.listPrice)}</s>` : ''}
           <strong>${vnd(p.price)}</strong>
           ${p.listPrice ? `<span class="mpromo-save">Tiết kiệm ${vnd(p.listPrice - p.price)}</span>` : ''}
-        </div>
+        </div>` : '<div class="mpromo-price"></div>'}
         <div class="btn-row">${zaloButtons('btn btn-outline btn-sm')}</div>
       </div>
     </article>`;
 function monthPromos() {
   const m = MONTH_PROMOS;
-  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-  if (!m || !m.items?.length || (m.until && m.until < today)) return '';
+  if (!promoActive()) return '';
   const bridal = m.items.filter((p) => p.group === 'bridal');
   const rest = m.items.filter((p) => p.group !== 'bridal');
   return `
@@ -213,12 +213,13 @@ function monthPromos() {
       <p class="eyebrow">${esc(m.bridal.eyebrow)}</p>
       <h3 class="bridal-title">${esc(m.bridal.title)}</h3>
       <p>${esc(m.bridal.intro)}</p>
+      ${m.bridal.page ? `<p class="mt-s"><a class="link" href="${m.bridal.page}">Chăm sóc da cô dâu trước cưới: lộ trình & giải đáp</a></p>` : ''}
     </div>
   </div>
-  <div class="grid-mpromos">${bridal.map(monthPromoCard).join('')}
+  <div class="grid-mpromos">${bridal.map((p) => monthPromoCard(p)).join('')}
   </div>` : ''}
   ${rest.length ? `<h3 class="mpromo-group">Chăm da sáng mịn, căng bóng</h3>
-  <div class="grid-mpromos">${rest.map(monthPromoCard).join('')}
+  <div class="grid-mpromos">${rest.map((p) => monthPromoCard(p)).join('')}
   </div>` : ''}`;
 }
 const promoDates = (p) => {
@@ -270,8 +271,8 @@ ${SHOW_COMBOS ? `<div class="wrap center section-s">
 </div>` : ''}
 ${SHOW_COMBOS ? ctaBand('Chưa biết chọn gói nào?', 'Nhắn Moana để được tư vấn theo tình trạng da và tần suất bạn có thể đến spa.') : ctaBand()}`;
   return page({
-    path: '/promotion', title: SHOW_COMBOS ? 'Promotion — Ưu đãi & gói chăm sóc' : 'Promotion — Ưu đãi', body, buildId,
-    description: !SHOW_COMBOS ? 'Promotion tại Moana Beauty: ưu đãi chăm sóc da theo từng đợt tại 67 Lưu Quang Vũ (Cầu Giấy) và 109 Nguyễn Sơn (Long Biên), Hà Nội.' : 'Promotion tại Moana Beauty: ưu đãi theo tháng và các gói chăm sóc da nhiều buổi — chăm sóc da cơ bản, mụn – lỗ chân lông, sáng da, Biologique Recherche, tóc – da đầu, triệt lông.',
+    path: '/promotion', title: SHOW_COMBOS ? 'Promotion — Ưu đãi & gói chăm sóc' : (promoActive() ? `${MONTH_PROMOS.title}: Glow Cô Dâu, Bloom Skin, Skin Booster` : 'Promotion — Ưu đãi'), body, buildId,
+    description: !SHOW_COMBOS ? (promoActive() ? `${MONTH_PROMOS.title} tại Moana Beauty Hà Nội: ${MONTH_PROMOS.items.map((p) => p.name).join(', ')}. Áp dụng đến ${fmtDate(MONTH_PROMOS.until)}.` : 'Promotion tại Moana Beauty: ưu đãi chăm sóc da theo từng đợt tại 67 Lưu Quang Vũ (Cầu Giấy) và 109 Nguyễn Sơn (Long Biên), Hà Nội.') : 'Promotion tại Moana Beauty: ưu đãi theo tháng và các gói chăm sóc da nhiều buổi — chăm sóc da cơ bản, mụn – lỗ chân lông, sáng da, Biologique Recherche, tóc – da đầu, triệt lông.',
   });
 }
 
@@ -379,6 +380,92 @@ ${ctaBand()}`;
   });
 }
 
+
+// ---------- /cham-soc-da-co-dau (trang SEO/GEO cho cô dâu – chú rể) ----------
+// Trang luôn giữ để Google/AI tích luỹ thứ hạng; giá chỉ hiện khi ưu đãi tháng còn hạn.
+function renderBridal(buildId) {
+  const m = MONTH_PROMOS, b = m.bridal;
+  const pkgs = m.items.filter((p) => p.group === 'bridal');
+  const live = promoActive();
+  const l1 = pkgs[0], l2 = pkgs[1];
+  const addr = BRANCHES.map((x) => `${x.address} (hotline/Zalo ${x.phoneLabel})`).join('; ');
+  const priceLine = live ? ` Ưu đãi đến ${fmtDate(m.until)}: ${pkgs.map((p) => `${p.name} ${vnd(p.price)} (giá gốc ${vnd(p.listPrice)})`).join(', ')}; số suất có hạn.` : '';
+  const faq = [
+    ['Nên bắt đầu chăm sóc da trước cưới bao lâu?',
+      `Nên bắt đầu sớm để da có thời gian cải thiện dần qua từng buổi. ${l2.name} (${l2.sessions} buổi) được thiết kế để khởi động khoảng 1 tháng trước ngày cưới; ${l1.name} (${l1.sessions} buổi) để chăm da trong suốt quá trình chuẩn bị cưới. Chuyên viên Moana xếp lịch từng buổi theo ngày chụp ảnh cưới và ngày cưới của bạn.`],
+    ['Gói Glow Cô Dâu tại Moana gồm những gì?',
+      `${l1.name}: ${l1.items.join(', ')} (${l1.sessions} buổi). ${l2.name}: ${l2.items.join(', ')} (${l2.sessions} buổi).${priceLine}`],
+    ['Chú rể có chăm sóc da trước cưới tại Moana được không?',
+      'Có. Moana chăm sóc da mặt cho cả nam và nữ. Chú rể nhắn Zalo Moana để được tư vấn lộ trình phù hợp với làn da và lịch cưới.'],
+    ['Da mụn hoặc da nhạy cảm có làm được không?',
+      'Trước mỗi buổi, chuyên viên Moana soi và tư vấn theo tình trạng da để điều chỉnh các bước cho phù hợp. Nếu da đang có mụn, Moana có thể kết hợp lấy nhân mụn không đau bằng kỹ thuật Acne Tweezer.'],
+    ['Moana Beauty ở đâu?',
+      `Moana Beauty có hai cơ sở tại Hà Nội: ${addr}. ${SITE.hours}.`],
+  ];
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'Service',
+      name: 'Chăm sóc da cô dâu trước cưới – Glow Cô Dâu',
+      serviceType: 'Chăm sóc da mặt trước cưới',
+      areaServed: { '@type': 'City', name: 'Hà Nội' },
+      provider: { '@type': 'BeautySalon', name: SITE.name, url: SITE.url, telephone: BRANCHES[0].phone },
+      description: b.intro,
+      url: `${SITE.url}${b.page}`,
+      image: pkgs.map((p) => `${SITE.url}/images/${p.image}.webp`),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog', name: 'Glow Cô Dâu',
+        itemListElement: pkgs.map((p) => ({
+          '@type': 'Offer', name: p.name, description: `${p.tagline}: ${p.items.join(', ')}`,
+          ...(live ? { price: p.price, priceCurrency: 'VND', validThrough: m.until, availability: 'https://schema.org/LimitedAvailability' } : {}),
+        })),
+      },
+    },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  const body = `${crumbs([{ href: '/promotion', label: 'Promotion' }, { label: 'Chăm sóc da cô dâu' }])}
+<section class="wrap bridal bridal-hero">
+  <div class="bridal-img">${img(b.image, 'Bàn tay cô dâu đeo nhẫn cưới — chăm sóc da cô dâu trước cưới tại Moana Beauty Hà Nội', { eager: true, sizes: '(min-width: 900px) 40vw, 100vw' })}</div>
+  <div class="bridal-text">
+    <p class="eyebrow">${esc(b.eyebrow)} · Hà Nội</p>
+    <h1 class="bridal-title">Chăm sóc da cô dâu trước cưới</h1>
+    <p>Gói <strong>Glow Cô Dâu</strong> tại Moana Beauty là lộ trình chăm sóc da mặt dành cho cô dâu (và chú rể) đang chuẩn bị cưới ở Hà Nội: làm sạch sâu, làm sáng và cấp ẩm để da căng bóng, rạng rỡ trong buổi chụp ảnh cưới và ngày cưới.</p>
+    <p>Chuyên viên Moana tư vấn và xếp lịch theo ngày cưới của bạn, tại 67 Lưu Quang Vũ (Cầu Giấy) và 109 Nguyễn Sơn (Long Biên).</p>
+    ${live ? `<p class="muted small">Ưu đãi áp dụng đến ${fmtDate(m.until)} · số suất có hạn</p>` : ''}
+    <div class="btn-row mt-s">
+      <a class="btn btn-solid" href="${SITE.bookingUrl}">Đặt lịch</a>
+      ${zaloButtons()}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section pt-0">
+  <h2 class="h2">Hai lộ trình Glow Cô Dâu</h2>
+  <div class="grid-mpromos">${pkgs.map((p) => monthPromoCard(p, live)).join('')}
+  </div>
+</section>
+
+<section class="wrap section pt-0 article-like">
+  <h2 class="h2">Chọn gói nào cho ngày cưới của bạn?</h2>
+  <div class="rows-text">
+    <p><strong>${esc(l2.name)} — ${l2.sessions} buổi:</strong> phù hợp khi bạn còn khoảng 1 tháng trước ngày cưới. Lộ trình bắt đầu bằng Detox Skin (thải độc, làm sạch sâu lỗ chân lông) để da sạch và thông thoáng, sau đó tăng cường làm sáng và cấp ẩm.</p>
+    <p><strong>${esc(l1.name)} — ${l1.sessions} buổi:</strong> chăm da trong suốt quá trình chuẩn bị cưới, giữ da sáng đều và căng bóng cho các buổi chụp ảnh và ngày cưới.</p>
+    <p>Hai gói gồm các bước Photoskin Toning, Brightening Peel và Glow MTS (phi kim cấp ẩm căng bóng). Trước mỗi buổi, chuyên viên soi da và điều chỉnh để phù hợp với làn da của bạn.</p>
+  </div>
+</section>
+
+<section class="wrap section pt-0 faq">
+  <h2 class="h2">Câu hỏi thường gặp về chăm sóc da trước cưới</h2>
+  ${faq.map(([q, a]) => `<details class="faq-item"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('\n  ')}
+</section>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+${ctaBand('Sắp cưới? Nhắn Moana để có lộ trình riêng', 'Cho Moana biết ngày cưới và tình trạng da, chuyên viên sẽ tư vấn gói và lịch hẹn phù hợp.')}`;
+  return page({
+    path: b.page, buildId, body,
+    title: 'Chăm sóc da cô dâu trước cưới Hà Nội – Glow Cô Dâu',
+    description: `Gói Glow Cô Dâu tại Moana Beauty Hà Nội: chăm sóc da mặt cho cô dâu, chú rể trước cưới, ${l1.sessions}–${l2.sessions} buổi với Photoskin Toning, Brightening Peel, Glow MTS.${live ? ` Ưu đãi từ ${vnd(Math.min(...pkgs.map((p) => p.price)))} đến ${fmtDate(m.until)}.` : ''}`,
+  });
+}
+
 export function catalogPages(data, buildId) {
   const ctx = prepare(data);
   const out = [
@@ -387,6 +474,7 @@ export function catalogPages(data, buildId) {
     { path: '/promotion', html: renderCombosIndex(ctx, buildId) },
     ...ctx.packages.map((p) => ({ path: `/promotion/${p.slug}`, html: renderCombo(p, ctx, buildId) })),
     { path: '/bang-gia', html: renderPrices(ctx, buildId) },
+    ...(MONTH_PROMOS?.bridal?.page ? [{ path: MONTH_PROMOS.bridal.page, html: renderBridal(buildId) }] : []),
   ];
   return { pages: out, ctx };
 }
