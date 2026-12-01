@@ -150,7 +150,7 @@ function jsonLd() {
         itemOffered: { '@type': 'Service', name: x.name, description: x.description, url: `${SITE.url}${x.url}`, provider: { '@id': `${SITE.url}/#${b.key}` } },
       })),
     },
-    potentialAction: { '@type': 'ReserveAction', target: SITE.bookingUrl, name: 'Đặt lịch' },
+    potentialAction: { '@type': 'ReserveAction', target: `${SITE.url}${SITE.bookingUrl}`, name: 'Đặt lịch' },
     sameAs: [b.facebook, SITE.instagram, SITE.tiktok],
   }));
   return { '@context': 'https://schema.org', '@graph': [org, ...salons] };

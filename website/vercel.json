@@ -168,11 +168,6 @@
       "permanent": true
     },
     {
-      "source": "/dat-lich",
-      "destination": "https://spa-manager-five.vercel.app/dat-lich",
-      "permanent": false
-    },
-    {
       "source": "/booking",
       "destination": "https://spa-manager-five.vercel.app/dat-lich",
       "permanent": false

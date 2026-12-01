@@ -17,7 +17,8 @@ export const SITE = {
   founded: 2019,
   hours: 'Mở cửa 9:00 – 18:00 tất cả các ngày, trừ ngày lễ Tết',
   email: 'info@moanabeauty.vn',
-  bookingUrl: 'https://spa-manager-five.vercel.app/dat-lich',
+  // Đặt lịch ngay trên website (form gửi về website/api/dat-lich.js → app spa-manager). Không cần đăng nhập.
+  bookingUrl: '/dat-lich',
   gaId: 'G-VSFLDPBPZK',
   instagram: 'https://www.instagram.com/moana.beauty.vn',
   tiktok: 'https://www.tiktok.com/@moanabeautyspa',
@@ -26,6 +27,7 @@ export const SITE = {
 export const BRANCHES = [
   {
     key: 'trung-hoa',
+    appId: '0a6ad8d6-810c-40ef-ac57-b2d0063014fa', // id chi nhánh trong app spa-manager
     name: 'CS Trung Hoà',
     address: '67 Lưu Quang Vũ, Trung Hoà, Cầu Giấy, Hà Nội',
     street: '67 Lưu Quang Vũ',
@@ -38,6 +40,7 @@ export const BRANCHES = [
   },
   {
     key: 'long-bien',
+    appId: '38eca2af-6281-4759-8f69-07d57ab5e396',
     name: 'CS Long Biên',
     address: '109 Nguyễn Sơn, Bồ Đề, Long Biên, Hà Nội',
     street: '109 Nguyễn Sơn',

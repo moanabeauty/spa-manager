@@ -10,6 +10,7 @@ import { renderHome } from './src/pages/home.mjs';
 import { renderAbout, vlogPages, renderPrivacy, renderContact, render404 } from './src/pages/other.mjs';
 import { catalogPages } from './src/pages/catalog.mjs';
 import { productPages } from './src/pages/products.mjs';
+import { renderBooking, renderBookingDone } from './src/pages/booking.mjs';
 import { INDEXNOW_KEY, STATE_FILE, pageHash, loadPreviousState, diffState, submitIndexNow, markUnsent } from './src/indexnow.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,7 @@ const pages = [
   { path: '/ve-moana', html: renderAbout(data, buildId) },
   ...vlogPages(data, buildId),
   { path: '/lien-he', html: renderContact(buildId) },
+  { path: '/dat-lich', html: renderBooking(data, buildId) },
   { path: '/chinh-sach-bao-mat', html: renderPrivacy(buildId) },
 ];
 const seen = new Set();
@@ -47,6 +49,7 @@ for (const p of pages) {
   write(p.path, p.html);
 }
 write('/404', render404(buildId));
+write('/dat-lich-thanh-cong', renderBookingDone(buildId)); // noindex, không vào sitemap
 // Dữ liệu Google (layout.mjs › SPECIALTIES) trỏ cố định tới trang Acne Tweezer — báo nếu tên trong app đổi làm đổi đường dẫn.
 if (!seen.has('/lieu-trinh/kiem-soat-mun-chuyen-sau')) console.warn('⚠ Không còn trang /lieu-trinh/kiem-soat-mun-chuyen-sau — sửa SPECIALTIES trong src/layout.mjs');
 const indexed = pages.map((p) => p.path);
@@ -91,6 +94,7 @@ ${MONTH_PROMOS?.bridal?.page ? `- [Chăm sóc da cô dâu trước cưới — G
 - [Về Moana](${SITE.url}/ve-moana)
 - [Beauty Vlog](${SITE.url}/beauty-vlog)
 - [Liên hệ](${SITE.url}/lien-he)
+- [Đặt lịch (không cần tài khoản)](${SITE.url}/dat-lich)
 `);
 
 const toSubmit = [...changed, ...removed];
