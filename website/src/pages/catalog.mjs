@@ -397,8 +397,10 @@ function renderBridal(buildId) {
       `${l1.name}: ${l1.items.join(', ')} (${l1.sessions} buổi). ${l2.name}: ${l2.items.join(', ')} (${l2.sessions} buổi).${priceLine}`],
     ['Chú rể có chăm sóc da trước cưới tại Moana được không?',
       'Có. Moana chăm sóc da mặt cho cả nam và nữ. Chú rể nhắn Zalo Moana để được tư vấn lộ trình phù hợp với làn da và lịch cưới.'],
+    ['Gói Glow Cô Dâu có lấy nhân mụn không?',
+      'Có. Mọi buổi trong gói Glow Cô Dâu đều bắt đầu bằng bước lấy nhân mụn không đau bằng kỹ thuật Acne Tweezer của Moana, làm sạch nhân mụn và hạn chế tổn thương da, sau đó mới đến các bước treatment. Nhờ vậy da sạch và thông thoáng để hấp thụ dưỡng chất tốt hơn.'],
     ['Da mụn hoặc da nhạy cảm có làm được không?',
-      'Trước mỗi buổi, chuyên viên Moana soi và tư vấn theo tình trạng da để điều chỉnh các bước cho phù hợp. Nếu da đang có mụn, Moana có thể kết hợp lấy nhân mụn không đau bằng kỹ thuật Acne Tweezer.'],
+      'Được. Trước mỗi buổi, chuyên viên Moana soi da và tư vấn theo tình trạng da để điều chỉnh các bước cho phù hợp.'],
     ['Moana Beauty ở đâu?',
       `Moana Beauty có hai cơ sở tại Hà Nội: ${addr}. ${SITE.hours}.`],
   ];
@@ -428,7 +430,7 @@ function renderBridal(buildId) {
   <div class="bridal-text">
     <p class="eyebrow">${esc(b.eyebrow)} · Hà Nội</p>
     <h1 class="bridal-title">Chăm sóc da cô dâu trước cưới</h1>
-    <p>Gói <strong>Glow Cô Dâu</strong> tại Moana Beauty là lộ trình chăm sóc da mặt dành cho cô dâu (và chú rể) đang chuẩn bị cưới ở Hà Nội: làm sạch sâu, làm sáng và cấp ẩm để da căng bóng, rạng rỡ trong buổi chụp ảnh cưới và ngày cưới.</p>
+    <p>Gói <strong>Glow Cô Dâu</strong> tại Moana Beauty là lộ trình chăm sóc da mặt dành cho cô dâu (và chú rể) đang chuẩn bị cưới ở Hà Nội: lấy nhân mụn không đau (Acne Tweezer), làm sạch sâu, làm sáng và cấp ẩm để da căng bóng, rạng rỡ trong buổi chụp ảnh cưới và ngày cưới.</p>
     <p>Chuyên viên Moana tư vấn và xếp lịch theo ngày cưới của bạn, tại 67 Lưu Quang Vũ (Cầu Giấy) và 109 Nguyễn Sơn (Long Biên).</p>
     ${live ? `<p class="muted small">Ưu đãi áp dụng đến ${fmtDate(m.until)} · số suất có hạn</p>` : ''}
     <div class="btn-row mt-s">
@@ -449,7 +451,7 @@ function renderBridal(buildId) {
   <div class="rows-text">
     <p><strong>${esc(l2.name)} — ${l2.sessions} buổi:</strong> phù hợp khi bạn còn khoảng 1 tháng trước ngày cưới. Lộ trình bắt đầu bằng Detox Skin (thải độc, làm sạch sâu lỗ chân lông) để da sạch và thông thoáng, sau đó tăng cường làm sáng và cấp ẩm.</p>
     <p><strong>${esc(l1.name)} — ${l1.sessions} buổi:</strong> chăm da trong suốt quá trình chuẩn bị cưới, giữ da sáng đều và căng bóng cho các buổi chụp ảnh và ngày cưới.</p>
-    <p>Hai gói gồm các bước Photoskin Toning, Brightening Peel và Glow MTS (phi kim cấp ẩm căng bóng). Trước mỗi buổi, chuyên viên soi da và điều chỉnh để phù hợp với làn da của bạn.</p>
+    <p>Hai gói gồm các bước Photoskin Toning, Brightening Peel và Glow MTS (phi kim cấp ẩm căng bóng). <strong>Mọi buổi đều bắt đầu bằng bước lấy nhân mụn không đau Acne Tweezer</strong> trước khi làm treatment, để da sạch và thông thoáng. Trước mỗi buổi, chuyên viên soi da và điều chỉnh để phù hợp với làn da của bạn.</p>
   </div>
 </section>
 

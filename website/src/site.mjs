@@ -153,12 +153,14 @@ export const MONTH_PROMOS = {
       tagline: 'Chăm da trong quá trình cưới',
       items: ['2 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
       sessions: 6, listPrice: 11400000, price: 6000000,
+      note: 'Mỗi buổi đều có bước lấy nhân mụn Acne Tweezer trước khi làm treatment.',
     },
     {
       group: 'bridal', name: 'Glow Cô Dâu Level 2', image: 'glow-co-dau-3', alt: 'Làn da cô dâu rạng rỡ ngày cưới — Glow Cô Dâu Level 2 tại Moana Beauty',
       tagline: 'Khởi động trước ngày cưới 1 tháng',
       items: ['3 Detox Skin', '3 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
       sessions: 10, listPrice: 16600000, price: 9900000,
+      note: 'Mỗi buổi đều có bước lấy nhân mụn Acne Tweezer trước khi làm treatment.',
     },
     {
       group: 'skin', name: 'Gói Bloom Skin', image: 'bloom-skin', alt: 'Làn da sáng mịn, căng bóng — Gói Bloom Skin tại Moana Beauty',
