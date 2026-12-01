@@ -159,13 +159,13 @@ export const MONTH_PROMOS = {
       sessions: 10, listPrice: 16600000, price: 9900000,
     },
     {
-      group: 'skin', name: 'Gói Bloom Skin', image: 'nhom-peel',
+      group: 'skin', name: 'Gói Bloom Skin', image: 'bloom-skin',
       tagline: 'Da sáng mịn, căng bóng cho mùa tiệc cuối năm',
       items: ['2 Photoskin', '2 Peel', '2 Phi kim MTS'],
       sessions: 6, listPrice: 11400000, price: 6000000,
     },
     {
-      group: 'skin', name: 'Gói Skin Booster', image: 'lt-detox-1',
+      group: 'skin', name: 'Gói Skin Booster', image: 'skin-booster',
       tagline: 'Cấp ẩm sâu, da căng bóng từ bên trong',
       items: ['3 Skin Booster căng bóng', '1 Detox Skin'],
       sessions: 4, listPrice: 12650000, price: 9820000,
