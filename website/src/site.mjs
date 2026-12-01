@@ -132,3 +132,44 @@ export const COMBO_IMAGES = [
   { match: 'Triệt lông', image: 'nhom-triet-long' },
   { match: 'Biologique', image: 'nhom-biologique' },
 ];
+
+// ---------- Ưu đãi tháng (trang Promotion, mục "Ưu đãi tháng này") ----------
+// Chủ spa gửi chương trình theo tháng (Google Sheet DEC26 › "ƯU ĐÃI & NGÂN SÁCH"). Sửa/thay ở đây mỗi tháng.
+// Ưu đãi tự ẩn sau ngày `until`. Ảnh: public/images/<image>.webp. Giá chỉ hiện trong thẻ ưu đãi.
+export const MONTH_PROMOS = {
+  title: 'Ưu đãi tháng 12',
+  until: '2026-12-31',
+  bridal: {
+    eyebrow: 'Mùa cưới 2026 – 2027',
+    title: 'Glow Cô Dâu',
+    intro: 'Làn da rạng rỡ trong ngày trọng đại cần được chuẩn bị từ sớm. Hai lộ trình Glow Cô Dâu giúp da sạch, sáng và căng bóng dần qua từng buổi — chuyên viên Moana tư vấn lịch hẹn theo ngày cưới của bạn.',
+    image: 'glow-co-dau-1',
+  },
+  items: [
+    {
+      group: 'bridal', name: 'Glow Cô Dâu Level 1', image: 'glow-co-dau-2',
+      tagline: 'Chăm da trong quá trình cưới',
+      items: ['2 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
+      sessions: 6, listPrice: 11400000, price: 6000000,
+    },
+    {
+      group: 'bridal', name: 'Glow Cô Dâu Level 2', image: 'glow-co-dau-3',
+      tagline: 'Khởi động trước ngày cưới 1 tháng',
+      items: ['3 Detox Skin', '3 Photoskin Toning', '2 Brightening Peel', '2 Glow MTS'],
+      sessions: 10, listPrice: 16600000, price: 9900000,
+    },
+    {
+      group: 'skin', name: 'Gói Bloom Skin', image: 'nhom-peel',
+      tagline: 'Da sáng mịn, căng bóng cho mùa tiệc cuối năm',
+      items: ['2 Photoskin', '2 Peel', '2 Phi kim MTS'],
+      sessions: 6, listPrice: 11400000, price: 6000000,
+    },
+    {
+      group: 'skin', name: 'Gói Skin Booster', image: 'lt-detox-1',
+      tagline: 'Cấp ẩm sâu, da căng bóng từ bên trong',
+      items: ['3 Skin Booster căng bóng', '1 Detox Skin'],
+      sessions: 4, listPrice: 12650000, price: 9820000,
+      note: 'Mỗi buổi Skin Booster cách nhau khoảng 3 tuần.',
+    },
+  ],
+};

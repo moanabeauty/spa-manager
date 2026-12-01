@@ -1,6 +1,6 @@
 // Trang Liệu trình, Promotion (ưu đãi theo tháng + các gói/combo), Bảng giá (+ trang chi tiết).
 // Giá liệu trình & gói CHỈ hiện ở trang Bảng giá (quy ước đã chốt). Trên web, "combo" trong app được gọi là Promotion.
-import { SITE, GROUPS, COMBO_IMAGES, SERVICE_IMAGES, SHOW_COMBOS } from '../site.mjs';
+import { SITE, GROUPS, COMBO_IMAGES, SERVICE_IMAGES, SHOW_COMBOS, MONTH_PROMOS } from '../site.mjs';
 import { esc, page } from '../layout.mjs';
 import { banner, crumbs, ctaBand, zaloButtons } from '../parts.mjs';
 import { slugify, img, money, webText, svcName, titleEn, svcSlug, pkgSlug, paragraphs, fmtDate } from '../util.mjs';
@@ -180,6 +180,47 @@ ${ctaBand()}`;
 }
 
 // ---------- /promotion ----------
+const vnd = (n) => `${Number(n).toLocaleString('vi-VN')}đ`;
+const monthPromoCard = (p) => `
+    <article class="mpromo">
+      <div class="mpromo-img">${img(p.image, p.name, { sizes: '(min-width: 900px) 50vw, 100vw' })}</div>
+      <div class="mpromo-body">
+        <p class="label">${p.sessions} buổi</p>
+        <h3 class="mpromo-title">${esc(p.name)}</h3>
+        ${p.tagline ? `<p class="mpromo-tag">${esc(p.tagline)}</p>` : ''}
+        <ul class="combo-items big">${p.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+        ${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ''}
+        <div class="mpromo-price">
+          ${p.listPrice ? `<s class="muted">${vnd(p.listPrice)}</s>` : ''}
+          <strong>${vnd(p.price)}</strong>
+          ${p.listPrice ? `<span class="mpromo-save">Tiết kiệm ${vnd(p.listPrice - p.price)}</span>` : ''}
+        </div>
+        <div class="btn-row">${zaloButtons('btn btn-outline btn-sm')}</div>
+      </div>
+    </article>`;
+function monthPromos() {
+  const m = MONTH_PROMOS;
+  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  if (!m || !m.items?.length || (m.until && m.until < today)) return '';
+  const bridal = m.items.filter((p) => p.group === 'bridal');
+  const rest = m.items.filter((p) => p.group !== 'bridal');
+  return `
+  <p class="muted mpromo-until">Áp dụng đến ${fmtDate(m.until)} · số suất có hạn</p>
+  ${bridal.length && m.bridal ? `
+  <div class="bridal">
+    <div class="bridal-img">${img(m.bridal.image, 'Glow Cô Dâu tại Moana Beauty', { sizes: '(min-width: 900px) 40vw, 100vw' })}</div>
+    <div class="bridal-text">
+      <p class="eyebrow">${esc(m.bridal.eyebrow)}</p>
+      <h3 class="bridal-title">${esc(m.bridal.title)}</h3>
+      <p>${esc(m.bridal.intro)}</p>
+    </div>
+  </div>
+  <div class="grid-mpromos">${bridal.map(monthPromoCard).join('')}
+  </div>` : ''}
+  ${rest.length ? `<h3 class="mpromo-group">Chăm da sáng mịn, căng bóng</h3>
+  <div class="grid-mpromos">${rest.map(monthPromoCard).join('')}
+  </div>` : ''}`;
+}
 const promoDates = (p) => {
   if (p.start_date && p.end_date) return `Từ ${fmtDate(p.start_date)} đến ${fmtDate(p.end_date)}`;
   if (p.end_date) return `Áp dụng đến ${fmtDate(p.end_date)}`;
@@ -198,7 +239,8 @@ ${ctx.pkgGroups.length ? `<nav class="chips wrap" aria-label="Chọn nhóm">
 </nav>` : ''}
 
 <section class="wrap group group-first" id="uu-dai">
-  <h2 class="h2">Ưu đãi tháng này</h2>
+  <h2 class="h2">${esc(monthPromos() ? MONTH_PROMOS.title : 'Ưu đãi tháng này')}</h2>
+  ${monthPromos()}
   ${promos.length ? `
   <div class="grid-promos">
     ${promos.map((p) => `
@@ -210,7 +252,7 @@ ${ctx.pkgGroups.length ? `<nav class="chips wrap" aria-label="Chọn nhóm">
       ${p.terms ? `<details class="terms"><summary>Điều kiện áp dụng</summary>${paragraphs(webText(p.terms))}</details>` : ''}
       <div class="btn-row">${zaloButtons('btn btn-outline btn-sm')}</div>
     </article>`).join('')}
-  </div>` : `
+  </div>` : monthPromos() ? '' : `
   <div class="promo promo-empty">
     <p>Moana cập nhật ưu đãi theo tháng và các dịp đặc biệt trong năm. Nhắn Zalo để nhận thông tin ưu đãi mới nhất từ cơ sở gần bạn.</p>
     <div class="btn-row">${zaloButtons('btn btn-outline btn-sm')}</div>
