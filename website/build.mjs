@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadData } from './src/data.mjs';
+import { MONTH_PROMOS, BRANCHES } from './src/site.mjs';
 import { SITE } from './src/site.mjs';
 import { renderHome } from './src/pages/home.mjs';
 import { renderAbout, vlogPages, renderPrivacy, renderContact, render404 } from './src/pages/other.mjs';
@@ -64,7 +65,33 @@ fs.writeFileSync(path.join(OUT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed
     .map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${state.pages[p]?.lastmod || today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+// Mở cho mọi bot, ghi rõ các bot AI (ChatGPT, Google AI, Perplexity, Claude…) để không bị hiểu nhầm là chặn.
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'Google-Extended', 'Googlebot', 'Bingbot', 'PerplexityBot', 'ClaudeBot', 'Claude-SearchBot', 'Applebot-Extended', 'CCBot', 'coccocbot-web'];
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+// llms.txt: bản tóm tắt cho bot AI (đọc nhanh Moana là ai, có gì, trang nào quan trọng)
+const llmsPromo = MONTH_PROMOS?.items?.length && !(MONTH_PROMOS.until < today)
+  ? `\n## ${MONTH_PROMOS.title} (đến ${MONTH_PROMOS.until})\n${MONTH_PROMOS.items.map((p) => `- ${p.name}: ${p.items.join(', ')} (${p.sessions} buổi) — ${Number(p.price).toLocaleString('vi-VN')}đ, giá gốc ${Number(p.listPrice).toLocaleString('vi-VN')}đ`).join('\n')}\n- Chi tiết: ${SITE.url}/promotion\n`
+  : '';
+fs.writeFileSync(path.join(OUT, 'llms.txt'), `# Moana Beauty — Spa chăm sóc da mặt tại Hà Nội
+
+> ${SITE.description}
+
+Moana Beauty (thành lập 2019) là spa chuyên chăm sóc da mặt và gội đầu dưỡng sinh (head spa) tại Hà Nội: lấy nhân mụn không đau bằng kỹ thuật Acne Tweezer, kiểm soát mụn nội tiết, mụn dậy thì và mụn do thay đổi thời tiết, hạn chế tái phát; spa uy tín thực hiện đầy đủ liệu trình Biologique Recherche (Pháp).
+
+## Cơ sở
+${BRANCHES.map((b) => `- ${b.name}: ${b.address} — hotline/Zalo ${b.phoneLabel}`).join('\n')}
+- Giờ mở cửa: ${SITE.hours.replace(/^Mở cửa\s*/i, '')}
+${llmsPromo}
+## Trang chính
+- [Trang chủ](${SITE.url}/)
+- [Liệu trình chăm sóc da](${SITE.url}/lieu-trinh)
+- [Bảng giá](${SITE.url}/bang-gia)
+- [Promotion — ưu đãi theo tháng](${SITE.url}/promotion)
+${MONTH_PROMOS?.bridal?.page ? `- [Chăm sóc da cô dâu trước cưới — Glow Cô Dâu](${SITE.url}${MONTH_PROMOS.bridal.page})\n` : ''}- [Sản phẩm Biologique Recherche](${SITE.url}/san-pham)
+- [Về Moana](${SITE.url}/ve-moana)
+- [Beauty Vlog](${SITE.url}/beauty-vlog)
+- [Liên hệ](${SITE.url}/lien-he)
+`);
 
 const toSubmit = [...changed, ...removed];
 console.log(`IndexNow: ${prev ? 'so với bản đang chạy' : 'chưa có bản trước'} → ${changed.length} trang mới/đổi, ${removed.length} trang bị xoá`);
