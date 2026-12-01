@@ -371,6 +371,10 @@ a:hover { color: var(--navy-2); }
 .post-body h2 { margin: 28px 0 10px; font-size: 16px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
 .post-body ul { padding-left: 20px; margin: 0 0 14px; }
 .post-body li { margin-bottom: 6px; }
+.post-body ol { padding-left: 22px; margin: 0 0 14px; }
+.post-body a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.post-body .post-img { margin: 22px 0; }
+.post-body .post-img img { display: block; width: 100%; height: auto; max-height: 640px; object-fit: cover; }
 .promo-empty { max-width: 760px; }
 .grid-vlog .news-card, .article ~ .section .news-card { background: var(--sand); }
 .grid-vlog .news-card:hover, .article ~ .section .news-card:hover { background: var(--line); }

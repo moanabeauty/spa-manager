@@ -1,0 +1,31 @@
+# Đăng bài hẹn giờ: 9:05 sáng (giờ VN) mỗi ngày, nếu có bài Beauty Vlog đến giờ đăng trong 24 giờ qua
+# thì tạo 1 commit trống để Vercel build lại website -> bài lên moanabeauty.vn (IndexNow tự báo Bing).
+# Nếu bước push bị chặn: GitHub > Settings > Actions > General > Workflow permissions = Read and write.
+name: Dang bai hen gio
+on:
+  schedule:
+    - cron: '5 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Có bài đến giờ đăng không?
+        id: due
+        run: |
+          SINCE=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          N=$(curl -fsS "https://gbkanpqajzfyyhlslxdj.supabase.co/rest/v1/posts?select=slug&is_published=eq.true&published_at=gt.$SINCE&published_at=lte.$NOW" \
+            -H "apikey: sb_publishable_woVwiX6fwua-U5rTAQebHQ_xMDCn_33" | jq length)
+          echo "Bài đến giờ đăng: $N"
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+      - name: Build lại website
+        if: steps.due.outputs.n != '0'
+        run: |
+          git config user.name "moana-bot"
+          git config user.email "moana-bot@users.noreply.github.com"
+          git commit --allow-empty -m "Đăng bài hẹn giờ $(date -u +%d/%m/%Y)"
+          git push

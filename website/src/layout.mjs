@@ -161,7 +161,7 @@ function jsonLd() {
   return { '@context': 'https://schema.org', '@graph': [org, ...salons] };
 }
 
-export function page({ path = '/', title, description = SITE.description, body, buildId, noindex = false, ld = false }) {
+export function page({ path = '/', title, description = SITE.description, body, buildId, noindex = false, ld = false, extraLd = null, ogImage = null, ogType = 'website' }) {
   const fullTitle = title ? `${title} | Moana Beauty` : SITE.homeTitle;
   const canonical = `${SITE.url}${path === '/' ? '/' : path}`;
   return `<!doctype html>
@@ -180,20 +180,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
 ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#2B2D64">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="Moana Beauty">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE.url}/images/og-moana.jpg">
+<meta property="og:image" content="${ogImage ? (ogImage.startsWith('/') ? SITE.url + ogImage : ogImage) : `${SITE.url}/images/og-moana.jpg`}">
 <link rel="icon" href="/brand/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&amp;display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=${buildId}">
-${ld ? `<script type="application/ld+json">${JSON.stringify(jsonLd())}</script>\n` : ''}<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}"></script>
+${ld ? `<script type="application/ld+json">${JSON.stringify(jsonLd())}</script>\n` : ''}${extraLd ? `<script type="application/ld+json">${JSON.stringify(extraLd).replace(/</g, '\\u003c')}</script>\n` : ''}<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${SITE.gaId}');</script>
 </head>
 <body>

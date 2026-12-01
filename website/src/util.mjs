@@ -49,24 +49,53 @@ export const fmtDate = (d) => {
   return `${day}/${m}/${y}`;
 };
 
-// Nội dung bài viết soạn trong app: dòng trống tách đoạn; "## " = tiêu đề nhỏ; "- " = gạch đầu dòng; **chữ đậm**
+// Nội dung bài viết soạn trong app: dòng trống tách đoạn; "## " = tiêu đề nhỏ; "- " = gạch đầu dòng;
+// "1. " = danh sách đánh số; **chữ đậm**; [chữ](/duong-dan) = link; dòng riêng ![mô tả](/images/blog/x.webp) = ảnh
+const safeHref = (u) => /^(\/(?!\/)|https:\/\/)/.test(u) ? u : null;
+function postInline(t) {
+  let s = esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, href) => {
+    const h = safeHref(href.replace(/&amp;/g, '&'));
+    return h ? `<a href="${esc(h)}"${h.startsWith('https://') ? ' rel="noopener"' : ''}>${label}</a>` : label;
+  });
+  return s;
+}
 export function postBody(text) {
-  const inline = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   const out = [];
   for (const block of String(text || '').replace(/\r/g, '').split(/\n{2,}/)) {
-    let para = [], list = [];
-    const flushP = () => { if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`); para = []; };
-    const flushL = () => { if (list.length) out.push(`<ul>${list.map((l) => `<li>${inline(l)}</li>`).join('')}</ul>`); list = []; };
+    let para = [], list = [], ol = [];
+    const flushP = () => { if (para.length) out.push(`<p>${para.map(postInline).join('<br>')}</p>`); para = []; };
+    const flushL = () => { if (list.length) out.push(`<ul>${list.map((l) => `<li>${postInline(l)}</li>`).join('')}</ul>`); list = []; };
+    const flushO = () => { if (ol.length) out.push(`<ol>${ol.map((l) => `<li>${postInline(l)}</li>`).join('')}</ol>`); ol = []; };
+    const flush = () => { flushP(); flushL(); flushO(); };
     for (const raw of block.split('\n')) {
       const l = raw.trim();
       if (!l) continue;
-      if (l.startsWith('## ')) { flushP(); flushL(); out.push(`<h2>${inline(l.slice(3))}</h2>`); }
-      else if (l.startsWith('- ')) { flushP(); list.push(l.slice(2)); }
-      else { flushL(); para.push(l); }
+      const im = l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if (im && safeHref(im[2])) { flush(); out.push(`<figure class="post-img"><img src="${esc(im[2])}" alt="${esc(im[1])}" loading="lazy" decoding="async"></figure>`); }
+      else if (l.startsWith('## ')) { flush(); out.push(`<h2>${postInline(l.slice(3))}</h2>`); }
+      else if (l.startsWith('- ')) { flushP(); flushO(); list.push(l.slice(2)); }
+      else if (/^\d+\. /.test(l)) { flushP(); flushL(); ol.push(l.replace(/^\d+\. /, '')); }
+      else { flushL(); flushO(); para.push(l); }
     }
-    flushP(); flushL();
+    flush();
   }
   return out.join('\n');
+}
+
+// Câu hỏi thường gặp trong bài: sau "## Câu hỏi thường gặp", câu hỏi **in đậm có dấu ?**, trả lời ở dòng ngay dưới.
+export function postFaq(text) {
+  const src = String(text || '').replace(/\r/g, '');
+  const i = src.search(/^## Câu hỏi thường gặp/m);
+  if (i < 0) return [];
+  const strip = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+  const faq = [];
+  for (const block of src.slice(i).split(/\n{2,}/)) {
+    const [q, ...a] = block.trim().split('\n');
+    const m = q && q.match(/^\*\*(.+\?)\*\*$/);
+    if (m && a.length) faq.push({ q: strip(m[1]), a: strip(a.join(' ')) });
+  }
+  return faq;
 }
 
 // Link video TikTok / YouTube -> khung nhúng (giống app). null nếu không nhận ra.

@@ -2,7 +2,7 @@
 import { SITE, BRANCHES, BRANDS, SHOW_COMBOS } from '../site.mjs';
 import { esc, page, zaloIcon } from '../layout.mjs';
 import { banner, crumbs, ctaBand, zaloButtons } from '../parts.mjs';
-import { img, fmtDate, webText, postBody, videoBlock, videoEmbed, svcSlug, pkgSlug } from '../util.mjs';
+import { img, fmtDate, webText, postBody, postFaq, videoBlock, videoEmbed, svcSlug, pkgSlug } from '../util.mjs';
 
 const contactBlock = (tag = 'h2') => `
   <div class="branches">
@@ -166,7 +166,7 @@ ${ctaBand()}` : `
   <p class="label">${esc(kindLabel(n))}${n.published_at ? ` · ${fmtDate(n.published_at)}` : ''}</p>
   <h1 class="detail-title">${esc(n.title)}</h1>
   ${n.summary ? `<p class="lead">${esc(n.summary)}</p>` : ''}
-  ${n.video_url ? videoBlock(n.video_url, n.title) : (n.cover_url ? `<img class="article-cover" src="${esc(n.cover_url)}" alt="" fetchpriority="high">` : '')}
+  ${n.video_url ? videoBlock(n.video_url, n.title) : (n.cover_url ? `<img class="article-cover" src="${esc(n.cover_url)}" alt="${esc(n.title)}" fetchpriority="high">` : '')}
   <div class="prose post-body">${postBody(webText(n.body))}</div>
   <div class="btn-row mt">
     <a class="btn btn-solid" href="${SITE.bookingUrl}">Đặt lịch</a>
@@ -183,10 +183,28 @@ ${others.length ? `
       path: `/beauty-vlog/${n.slug}`, html: page({
         path: `/beauty-vlog/${n.slug}`, title: n.title, body: pbody, buildId,
         description: n.summary || `${n.title} — Beauty Vlog của Moana Beauty`,
+        ogType: 'article', ogImage: n.cover_url || null, extraLd: postLd(n),
       }),
     });
   }
   return out;
+}
+
+// Dữ liệu có cấu trúc cho bài Beauty Vlog: BlogPosting (+ FAQPage nếu bài có mục Câu hỏi thường gặp)
+function postLd(n) {
+  const url = `${SITE.url}/beauty-vlog/${n.slug}`;
+  const abs = (u) => (u && u.startsWith('/') ? SITE.url + u : u);
+  const graph = [{
+    '@type': 'BlogPosting', '@id': `${url}#bai-viet`, mainEntityOfPage: url, url,
+    headline: n.title, description: n.summary || undefined, image: n.cover_url ? [abs(n.cover_url)] : undefined,
+    datePublished: n.published_at || undefined, dateModified: n.updated_at || n.published_at || undefined,
+    inLanguage: 'vi-VN',
+    author: { '@type': 'Organization', name: 'Moana Beauty', url: SITE.url },
+    publisher: { '@type': 'Organization', name: 'Moana Beauty', url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/brand/icon-192.png` } },
+  }];
+  const faq = postFaq(n.body);
+  if (faq.length) graph.push({ '@type': 'FAQPage', '@id': `${url}#hoi-dap`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  return { '@context': 'https://schema.org', '@graph': graph };
 }
 
 // ---------- /chinh-sach-bao-mat ----------
