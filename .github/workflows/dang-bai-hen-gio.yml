@@ -1,5 +1,5 @@
 # Đăng bài hẹn giờ: 9:05 sáng (giờ VN) mỗi ngày, nếu có bài Beauty Vlog đến giờ đăng trong 24 giờ qua
-# thì tạo 1 commit trống để Vercel build lại website -> bài lên moanabeauty.vn (IndexNow tự báo Bing).
+# thì ghi ngày giờ vào website/data/dang-bai-hen-gio.txt và commit (Vercel bỏ qua commit trống) để build lại website -> bài lên moanabeauty.vn (IndexNow tự báo Bing).
 # Nếu bước push bị chặn: GitHub > Settings > Actions > General > Workflow permissions = Read and write.
 name: Dang bai hen gio
 on:
@@ -27,5 +27,8 @@ jobs:
         run: |
           git config user.name "moana-bot"
           git config user.email "moana-bot@users.noreply.github.com"
-          git commit --allow-empty -m "Đăng bài hẹn giờ $(date -u +%d/%m/%Y)"
+          mkdir -p website/data
+          date -u +%Y-%m-%dT%H:%M:%SZ > website/data/dang-bai-hen-gio.txt
+          git add website/data/dang-bai-hen-gio.txt
+          git commit -m "Đăng bài hẹn giờ $(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y)"
           git push
