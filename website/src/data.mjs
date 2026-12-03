@@ -27,8 +27,8 @@ export async function loadData() {
       rpc('web_services'),
       rpc('web_packages'),
       rpc('web_products'),
-      call('promotions?select=id,name,description,kind,start_date,end_date,terms,sort_order&is_active=eq.true&show_online=eq.true&order=sort_order.asc.nullslast').catch(() => []),
-      call('posts?select=id,kind,title,slug,summary,body,cover_url,video_url,published_at,updated_at&is_published=eq.true&order=published_at.desc.nullslast&limit=200').catch(() => []),
+      call('promotions?select=id,name,description,kind,start_date,end_date,terms,sort_order&is_active=eq.true&show_online=eq.true&order=sort_order.asc.nullslast').catch((e) => { console.warn('⚠ Không đọc được ưu đãi:', e.message); return []; }),
+      call('posts?select=id,kind,title,slug,summary,body,cover_url,video_url,published_at,updated_at&is_published=eq.true&order=published_at.desc.nullslast&limit=200').catch((e) => { console.warn('⚠ Không đọc được bài viết Beauty Vlog:', e.message); return []; }),
     ]);
     return {
       services, packages, products,
