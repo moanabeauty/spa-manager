@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatVnd, vnError } from "@/lib/format";
 
-export type PayCombo = { item_id: string; package: string; label: string; left: number | null };
+export type PayCombo = { item_id: string; package: string; label: string; left: number | null; debt?: string | null };
 export type PayRow = {
   id: string;
   service_id: string;
@@ -81,6 +81,7 @@ export default function PaymentChoice({ options }: { options: PayOptions }) {
                   <span className="min-w-0">
                     <span className="block font-semibold">{on ? "✓ " : ""}Trừ combo {c.package}</span>
                     <span className={`block text-xs ${on ? "text-white/80" : "text-[#646464]"}`}>{c.label}</span>
+                    {c.debt && <span className={`block text-xs font-semibold ${on ? "text-white" : "text-[#B3261E]"}`}>⚠ {c.debt}</span>}
                   </span>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-white/20" : "bg-beige text-[#5E4B30]"}`}>
                     {c.left === null ? "không giới hạn" : `còn ${c.left} buổi`}

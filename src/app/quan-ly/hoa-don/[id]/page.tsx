@@ -7,6 +7,7 @@ import { METHOD_LABEL } from "@/lib/billing";
 import PrintButton from "./PrintButton";
 import VoidButton from "./VoidButton";
 import DebtCollect from "./DebtCollect";
+import CancelDebtInvoice from "./CancelDebtInvoice";
 import ShipmentEditor, { type Shipment } from "./ShipmentEditor";
 import OnlineReceipt from "./OnlineReceipt";
 import { SHIP_STATUS } from "@/lib/shipping";
@@ -79,6 +80,7 @@ export default async function InvoicePage({
   const gross = inv.invoice_items.reduce((a, i) => a + Number(i.unit_price) * i.quantity, 0);
   const discount = gross - total;
   const cancelled = inv.status === "cancelled";
+  const pendingDebt = inv.status === "draft"; // chờ chủ spa / quản lý duyệt cho nợ
   const paidNow = inv.payments.reduce((a, p) => a + Number(p.amount), 0);
   const collected = inv.debt_payments.reduce((a, p) => a + Number(p.amount), 0);
   const owed = cancelled ? 0 : Math.max(0, total - paidNow - collected);
@@ -91,7 +93,22 @@ export default async function InvoicePage({
 
   return (
     <div className="space-y-4">
-      {sp.moi && !cancelled && (
+      {pendingDebt && (
+        <div className="card space-y-2 border-l-4 border-l-[#E0A526] p-4 text-sm print:hidden">
+          <p className="font-semibold text-[#7A5600]">
+            ⏳ Hoá đơn đang chờ chủ spa / quản lý duyệt cho nợ {formatVnd(Number(inv.debt_amount))}
+          </p>
+          <p className="text-xs text-ink/70">
+            Hoá đơn đã được lưu{inv.debt_reason ? ` (lý do: ${inv.debt_reason})` : ""}. Duyệt xong hoá đơn tự chốt, gói vào hồ sơ khách
+            và mới chọn buổi được. Không duyệt thì hoá đơn bị huỷ. Bạn sẽ nhận thông báo kết quả.
+          </p>
+          {(profile?.role === "owner" || profile?.role === "manager") && (
+            <Link href="/quan-ly/duyet-giam-gia" className="btn-primary inline-block py-2">Đi tới duyệt</Link>
+          )}
+          <CancelDebtInvoice id={inv.id} />
+        </div>
+      )}
+      {sp.moi && !cancelled && !pendingDebt && (
         <div className="card flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-[#22612A] p-4 text-sm print:hidden">
           <span>{inv.channel === "online" ? "✓ Đã lên đơn online. In hoá đơn gửi kèm hàng cho khách." : "✓ Đã thu tiền và chốt hoá đơn."}</span>
           <span className="flex gap-2">
@@ -232,7 +249,7 @@ export default async function InvoicePage({
       </div>
       )}
 
-      {owed > 0 && canCheckout(profile?.role) && <DebtCollect invoiceId={inv.id} owed={owed} />}
+      {owed > 0 && !pendingDebt && canCheckout(profile?.role) && <DebtCollect invoiceId={inv.id} owed={owed} />}
       {sh && !cancelled && canCheckout(profile?.role) && <ShipmentEditor invoiceId={inv.id} initial={sh} owed={owed} />}
 
       <div className="flex flex-wrap justify-between gap-2 print:hidden">

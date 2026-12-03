@@ -20,6 +20,13 @@ type Req = {
   branches: { name: string } | null;
   customers: { id: string; full_name: string; phone: string | null } | null;
   requester: { full_name: string | null } | null;
+  invoice: {
+    id: string;
+    code: string;
+    status: string;
+    invoice_items: { description: string | null; quantity: number; amount: number }[];
+    payments: { amount: number }[];
+  } | null;
 };
 
 const STATUS: Record<string, string> = { approved: "Đã duyệt", rejected: "Từ chối", used: "Đã dùng" };
@@ -34,7 +41,7 @@ export default async function DiscountApprovalPage() {
   const { data } = await supabase
     .from("discount_requests")
     .select(
-      "id, kind, amount, reason, status, review_note, created_at, appointment_id, invoice_id, branches(name), customers(id, full_name), requester:profiles!discount_requests_requested_by_fkey(full_name)",
+      "id, kind, amount, reason, status, review_note, created_at, appointment_id, invoice_id, branches(name), customers(id, full_name), requester:profiles!discount_requests_requested_by_fkey(full_name), invoice:invoices!discount_requests_invoice_id_fkey(id, code, status, invoice_items(description, quantity, amount), payments(amount))",
     )
     .order("created_at", { ascending: false })
     .limit(60);
@@ -70,7 +77,42 @@ export default async function DiscountApprovalPage() {
               </Link>
             )}
           </div>
-          {isOwner || r.kind === "debt" ? <ReviewButtons id={r.id} amount={Number(r.amount)} /> : <p className="mt-2 text-xs text-ink/60">Chờ chủ spa duyệt.</p>}
+          {r.kind === "debt" && r.invoice && (
+            <div className="mt-3 rounded-xl bg-cream/60 p-3 text-sm">
+              <p className="mb-1 text-xs font-semibold text-navy">
+                Hoá đơn{" "}
+                <Link href={`/quan-ly/hoa-don/${r.invoice.id}`} className="underline">{r.invoice.code}</Link> (chờ duyệt)
+              </p>
+              <ul className="space-y-0.5">
+                {r.invoice.invoice_items.map((it, k) => (
+                  <li key={k} className="flex justify-between gap-3">
+                    <span className="min-w-0">{it.description}{it.quantity > 1 ? ` × ${it.quantity}` : ""}</span>
+                    <span className="shrink-0">{formatVnd(Number(it.amount))}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2 flex justify-between border-t border-beige pt-1 text-xs">
+                <span>Khách đã trả</span>
+                <b>{formatVnd(r.invoice.payments.reduce((a, p) => a + Number(p.amount), 0))}</b>
+              </div>
+              <div className="flex justify-between text-xs text-[#8A2323]">
+                <span>Xin nợ</span>
+                <b>{formatVnd(Number(r.amount))}</b>
+              </div>
+              <p className="mt-1 text-xs text-ink/60">
+                Duyệt → hoá đơn tự chốt, gói vào hồ sơ khách. Khách chỉ được làm các buổi trong số tiền đã trả (giá niêm yết) cho tới khi trả hết nợ.
+                Từ chối → hoá đơn bị huỷ.
+              </p>
+            </div>
+          )}
+          {r.kind === "debt" && !r.invoice && (
+            <p className="mt-2 text-xs text-[#7A5600]">Yêu cầu kiểu cũ (chưa gắn hoá đơn).</p>
+          )}
+          {isOwner || r.kind === "debt" ? (
+            <ReviewButtons id={r.id} amount={Number(r.amount)} fixed={!!r.invoice} />
+          ) : (
+            <p className="mt-2 text-xs text-ink/60">Chờ chủ spa duyệt.</p>
+          )}
         </div>
       ))}
 

@@ -192,9 +192,6 @@ export default function CheckoutForm({
   // ghi nợ: khách trả thiếu
   const [debtOn, setDebtOn] = useState(false);
   const [debtReason, setDebtReason] = useState("");
-  const [debtReq, setDebtReq] = useState<DiscountRequest | null>(null);
-  const [debtReqBusy, setDebtReqBusy] = useState(false);
-  const [debtReqError, setDebtReqError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!customer) return;
@@ -528,10 +525,11 @@ export default function CheckoutForm({
   if (online && !ship.address.trim()) problems.push("Nhập địa chỉ giao hàng.");
   if (ownDebt > 0) {
     if (!customer) problems.push("Ghi nợ cần chọn khách hàng.");
-    else if (canDiscount && !debtReason.trim()) problems.push("Ghi lý do cho khách nợ.");
-    else if (!canDiscount && !(debtReq?.status === "approved" && Number(debtReq.amount) >= debt))
-      problems.push(`Khách nợ ${formatVnd(debt)}: cần chủ spa / quản lý duyệt cho nợ.`);
+    else if (!debtReason.trim()) problems.push("Ghi lý do cho khách nợ.");
   }
+
+  // KTV / lễ tân cho khách nợ: hoá đơn được lưu "chờ duyệt nợ", chủ spa / quản lý duyệt xong mới chốt
+  const debtNeedsApproval = ownDebt > 0 && !canDiscount;
 
   async function submit() {
     if (problems.length) return;
@@ -561,8 +559,8 @@ export default function CheckoutForm({
     ].filter((p) => p.amount > 0);
     const { data, error } = await supabase.rpc("checkout_invoice_v3", {
       p_debt_amount: debt,
-      p_debt_reason: ownDebt > 0 && canDiscount ? debtReason : null,
-      p_debt_request_id: ownDebt > 0 && !canDiscount && debtReq?.status === "approved" ? debtReq.id : null,
+      p_debt_reason: ownDebt > 0 ? debtReason : null,
+      p_debt_request_id: null,
       p_channel: online ? "online" : "store",
       p_shipment: online ? { ...ship, cod_amount: cod } : null,
       p_discount_reason: canDiscount ? discountReason : null,
@@ -596,26 +594,6 @@ export default function CheckoutForm({
     if (error) return setReqError(vnError(error.message));
     setRequest({ id: data as string, amount: reqAmount, reason: reqReason, status: "pending", review_note: null });
     // điện thoại chủ spa tự được báo (cơ sở dữ liệu tạo thông báo)
-  }
-  async function sendDebtRequest() {
-    setDebtReqBusy(true);
-    setDebtReqError(null);
-    const { data, error } = await supabase.rpc("request_debt", {
-      p_branch_id: branchId,
-      p_customer_id: customer?.id ?? null,
-      p_amount: debt,
-      p_reason: debtReason,
-    });
-    setDebtReqBusy(false);
-    if (error) return setDebtReqError(vnError(error.message));
-    setDebtReq({ id: data as string, amount: debt, reason: debtReason, status: "pending", review_note: null });
-  }
-  async function refreshDebtRequest() {
-    if (!debtReq) return;
-    setDebtReqBusy(true);
-    const { data } = await supabase.from("discount_requests").select("id, amount, reason, status, review_note").eq("id", debtReq.id).maybeSingle();
-    setDebtReqBusy(false);
-    if (data) setDebtReq(data as DiscountRequest);
   }
   async function refreshRequest() {
     if (!request) return;
@@ -1202,31 +1180,10 @@ export default function CheckoutForm({
                 <input className={`input py-2 text-sm ${debtReason.trim() ? "" : "border-[#E0A526]"}`}
                   placeholder="Lý do cho nợ (bắt buộc)" value={debtReason} onChange={(e) => setDebtReason(e.target.value)} />
                 {!canDiscount && (
-                  <div className="text-xs">
-                    {debtReq?.status === "approved" && Number(debtReq.amount) >= debt && (
-                      <p className="text-[#22612A]">✓ Đã được duyệt cho nợ {formatVnd(Number(debtReq.amount))}.</p>
-                    )}
-                    {debtReq?.status === "approved" && Number(debtReq.amount) < debt && (
-                      <p className="text-[#8A2323]">Chỉ được duyệt nợ {formatVnd(Number(debtReq.amount))}, khách cần trả thêm.</p>
-                    )}
-                    {debtReq?.status === "pending" && (
-                      <p className="text-[#7A5600]">
-                        Đang chờ chủ spa / quản lý duyệt cho nợ {formatVnd(Number(debtReq.amount))}.{" "}
-                        <button className="font-semibold text-navy underline" disabled={debtReqBusy} onClick={refreshDebtRequest}>
-                          {debtReqBusy ? "…" : "Kiểm tra lại"}
-                        </button>
-                      </p>
-                    )}
-                    {debtReq?.status === "rejected" && (
-                      <p className="text-[#8A2323]">Không được duyệt cho nợ{debtReq.review_note ? `: ${debtReq.review_note}` : ""}.</p>
-                    )}
-                    {(!debtReq || debtReq.status === "rejected" || (debtReq.status === "approved" && Number(debtReq.amount) < debt)) && (
-                      <button className="btn-outline mt-2 w-full py-2" disabled={debtReqBusy || !customer || !debtReason.trim()} onClick={sendDebtRequest}>
-                        {debtReqBusy ? "Đang gửi…" : `Xin duyệt cho nợ ${formatVnd(debt)}`}
-                      </button>
-                    )}
-                    {debtReqError && <p className="mt-1 text-[#8A2323]">{debtReqError}</p>}
-                  </div>
+                  <p className="text-xs text-[#7A5600]">
+                    Bấm “Gửi duyệt nợ”: hoá đơn được lưu và gửi chủ spa / quản lý duyệt. Duyệt xong hoá đơn tự chốt,
+                    gói mới vào hồ sơ khách và mới chọn buổi được. Không duyệt thì hoá đơn bị huỷ.
+                  </p>
                 )}
               </>
             )}
@@ -1258,13 +1215,15 @@ export default function CheckoutForm({
                   ? debt > 0
                     ? `Đã trả ${formatVnd(paid)}, còn thu ${formatVnd(debt)}. Bấm để lên đơn (hàng được giữ, chưa trừ kho).`
                     : "Khách đã trả đủ. Bấm để lên đơn (hàng được giữ, chưa trừ kho)."
+                  : debtNeedsApproval
+                    ? `Thu ${formatVnd(paid)}, xin nợ ${formatVnd(debt)}. Bấm để gửi chủ spa / quản lý duyệt.`
                   : debt > 0
                     ? `Thu ${formatVnd(paid)}, ghi nợ ${formatVnd(debt)}. Bấm để chốt.`
                     : "Đã đủ tiền, bấm để chốt hoá đơn."}</p>
             )}
           </div>
           <button className="btn-primary" disabled={saving || problems.length > 0} onClick={submit}>
-            {saving ? "Đang lưu…" : online ? `Lên đơn ${formatVnd(total)}` : `Thu ${formatVnd(total)}`}
+            {saving ? "Đang lưu…" : online ? `Lên đơn ${formatVnd(total)}` : debtNeedsApproval ? "Gửi duyệt nợ" : `Thu ${formatVnd(total)}`}
           </button>
         </div>
       </div>
