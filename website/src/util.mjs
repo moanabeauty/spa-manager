@@ -22,7 +22,9 @@ export const webText = (s) =>
     .replace(/Photo ?Skin/gi, 'PhotoSKin');
 
 // Tên tiếng Việt hiển thị của liệu trình (cho phép đổi riêng trên web qua WEB_NAMES).
-export const svcName = (s) => webText(WEB_NAMES[(s.name_en || '').toUpperCase()] || s.name);
+// Trên web không dùng chữ "Phi kim" (chủ spa chốt 15/12/2026): "Phi kim cấp ẩm…" -> "MTS cấp ẩm…".
+export const svcName = (s) =>
+  webText(WEB_NAMES[(s.name_en || '').toUpperCase()] || s.name).replace(/^phi kim(?=\s|$)/i, 'MTS');
 
 // "GLOW PEELING" -> "Glow Peeling" (giữ nguyên các chữ viết tắt như MTS, BR, CVS, MC110)
 export const titleEn = (s) =>

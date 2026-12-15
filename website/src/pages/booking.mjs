@@ -4,6 +4,7 @@
 import { SITE, BRANCHES } from '../site.mjs';
 import { esc, page } from '../layout.mjs';
 import { banner, zaloButtons } from '../parts.mjs';
+import { svcName } from '../util.mjs';
 
 // Suất 30 phút từ 9:00 đến 17:00 (mở cửa 9:00 – 18:00, suất cuối để kịp làm xong trước giờ đóng cửa)
 export const SLOTS = (() => {
@@ -46,7 +47,7 @@ function serviceOptions(services, chosen) {
     groups.get(g).push(s);
   }
   return [...groups.entries()].map(([g, list]) => `<optgroup label="${esc(g)}">
-      ${list.map((s) => opt(s.id, `${s.name}${s.duration_minutes ? ` (${s.duration_minutes} phút)` : ''}`, chosen === s.id)).join('\n      ')}
+      ${list.map((s) => opt(s.id, `${svcName(s)}${s.duration_minutes ? ` (${s.duration_minutes} phút)` : ''}`, chosen === s.id)).join('\n      ')}
     </optgroup>`).join('\n    ');
 }
 

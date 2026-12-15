@@ -1,7 +1,7 @@
 import { MONTH_PROMOS } from '../site.mjs';
 import { SITE, BRANCHES, BRANDS, GROUPS, FEATURED, HOME_PRODUCTS, SHOW_COMBOS } from '../site.mjs';
 import { esc, page, zaloIcon } from '../layout.mjs';
-import { niceName, prodSlug, svcSlug } from '../util.mjs';
+import { niceName, prodSlug, svcName, svcSlug } from '../util.mjs';
 
 const img = (name, alt, { cls = '', eager = false, sizes = '100vw' } = {}) =>
   `<img class="${cls}" src="/images/${name}.webp" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" sizes="${sizes}">`;
@@ -18,7 +18,7 @@ export function renderHome(data, buildId) {
   const featured = FEATURED.map((f) => {
     const list = services.filter((s) => (s.name_en || '').toUpperCase() === f.nameEn);
     if (!list.length) return null;
-    const sub = list.length > 1 ? list.map((s) => s.name.replace(/^Peel căng bóng\s*(tức thì)?\s*–\s*/i, '')).join(' / ') : list[0].name;
+    const sub = list.length > 1 ? list.map((s) => svcName(s).replace(/^Peel căng bóng\s*(tức thì)?\s*–\s*/i, '')).join(' / ') : svcName(list[0]);
     return { ...f, sub, href: list.length > 1 ? `/lieu-trinh#${f.slug}` : `/lieu-trinh/${svcSlug(list[0])}` };
   }).filter(Boolean);
 

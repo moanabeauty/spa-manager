@@ -116,7 +116,7 @@ ${ctx.groups.map((g, i) => `
 ${ctaBand()}`;
   return page({
     path: '/lieu-trinh', title: 'Liệu trình', body, buildId,
-    description: 'Liệu trình chăm sóc da mặt tại Moana Beauty Hà Nội: lấy nhân mụn không đau; kiểm soát mụn nội tiết, mụn dậy thì, mụn do thay đổi thời tiết; Biologique Recherche (Pháp), peel, phi kim…',
+    description: 'Liệu trình chăm sóc da mặt tại Moana Beauty Hà Nội: lấy nhân mụn không đau; kiểm soát mụn nội tiết, mụn dậy thì, mụn do thay đổi thời tiết; Biologique Recherche (Pháp), peel, MTS…',
   });
 }
 
@@ -451,7 +451,7 @@ function renderBridal(buildId) {
   <div class="rows-text">
     <p><strong>${esc(l2.name)} — ${l2.sessions} buổi:</strong> phù hợp khi bạn còn khoảng 1 tháng trước ngày cưới. Lộ trình bắt đầu bằng Detox Skin (thải độc, làm sạch sâu lỗ chân lông) để da sạch và thông thoáng, sau đó tăng cường làm sáng và cấp ẩm.</p>
     <p><strong>${esc(l1.name)} — ${l1.sessions} buổi:</strong> chăm da trong suốt quá trình chuẩn bị cưới, giữ da sáng đều và căng bóng cho các buổi chụp ảnh và ngày cưới.</p>
-    <p>Hai gói gồm các bước Photoskin Toning, Brightening Peel và Glow MTS (phi kim cấp ẩm căng bóng). <strong>Mọi buổi đều bắt đầu bằng bước lấy nhân mụn không đau Acne Tweezer</strong> trước khi làm treatment, để da sạch và thông thoáng. Trước mỗi buổi, chuyên viên soi da và điều chỉnh để phù hợp với làn da của bạn.</p>
+    <p>Hai gói gồm các bước Photoskin Toning, Brightening Peel và Glow MTS (MTS cấp ẩm căng bóng). <strong>Mọi buổi đều bắt đầu bằng bước lấy nhân mụn không đau Acne Tweezer</strong> trước khi làm treatment, để da sạch và thông thoáng. Trước mỗi buổi, chuyên viên soi da và điều chỉnh để phù hợp với làn da của bạn.</p>
   </div>
 </section>
 

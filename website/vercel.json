@@ -8,6 +8,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/lieu-trinh/phi-kim-:rest",
+      "destination": "/lieu-trinh/mts-:rest",
+      "permanent": true
+    },
+    {
       "source": "/promotion/:slug",
       "destination": "/promotion",
       "permanent": false

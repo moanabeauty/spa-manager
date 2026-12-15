@@ -76,7 +76,7 @@ export const GROUPS = [
   { slug: 'cham-soc-da-co-ban', intro: 'Các liệu trình nền tảng giúp làm sạch, cấp ẩm và làm dịu da — phù hợp để duy trì làn da khoẻ theo định kỳ.', match: 'Essential Treatment', title: 'Chăm sóc da cơ bản', tags: 'Làm sạch sâu / Cấp ẩm / Làm dịu', image: 'nhom-co-ban' },
   { slug: 'biologique-recherche', intro: 'Liệu trình cùng sản phẩm Biologique Recherche (Pháp), được Moana lựa chọn theo tình trạng da của bạn ở từng buổi.', match: 'Biologique Recherche', title: 'Biologique Recherche', tags: 'Cấp ẩm / Phục hồi / Nâng cơ', image: 'nhom-biologique' },
   { slug: 'peel', intro: 'Peel căng bóng với hai lựa chọn có bong và không bong — Moana tư vấn theo tình trạng da và lịch sinh hoạt của bạn.', match: 'Chemical Peel', title: 'Peel căng bóng', tags: 'Căng bóng / Đều màu da', image: 'nhom-peel' },
-  { slug: 'phi-kim', intro: 'Các liệu trình phi kim hướng tới từng nhu cầu riêng: cấp ẩm, sáng da, lỗ chân lông hay phục hồi da yếu.', match: 'MTS', title: 'Phi kim MTS', tags: 'Lỗ chân lông / Đều màu / Căng bóng', image: 'nhom-phi-kim' },
+  { slug: 'phi-kim', intro: 'Các liệu trình MTS hướng tới từng nhu cầu riêng: cấp ẩm, sáng da, lỗ chân lông hay phục hồi da yếu.', match: 'MTS', title: 'MTS', tags: 'Lỗ chân lông / Đều màu / Căng bóng', image: 'nhom-phi-kim' },
   { slug: 'vung-mat', intro: 'Chăm sóc riêng cho vùng da mỏng quanh mắt, kết hợp thư giãn.', match: 'Eyezone', title: 'Chăm sóc vùng mắt', tags: 'Thư giãn / Săn chắc / Trẻ hoá', image: 'nhom-vung-mat' },
   { slug: 'body', intro: 'Chăm sóc da body theo nhu cầu: sáng da, mụn lưng, phục hồi sau nắng.', match: 'Body', title: 'Chăm sóc body', tags: 'Sáng da / Mụn lưng / Sau nắng', image: 'nhom-body' },
   { slug: 'toc-da-dau', intro: 'Gội đầu thư giãn và chăm sóc da đầu cùng sản phẩm Oway.', match: 'Hair & Scalp', title: 'Tóc & da đầu', tags: 'Gội đầu / Detox da đầu / Tóc rụng', image: 'nhom-toc' },
@@ -88,7 +88,7 @@ export const FEATURED = [
   { nameEn: 'DETOX SKIN', group: 'Chăm sóc da cơ bản', slug: 'cham-soc-da-co-ban' },
   { nameEn: 'SOIN LISSANT', group: 'Biologique Recherche', slug: 'biologique-recherche' },
   { nameEn: 'GLOW PEELING', group: 'Peel', slug: 'peel' },
-  { nameEn: 'GLOW MTS', group: 'Phi kim MTS', slug: 'phi-kim' },
+  { nameEn: 'GLOW MTS', group: 'MTS', slug: 'phi-kim' },
 ];
 
 // 4 sản phẩm BR giới thiệu trên trang chủ (theo mã SP). Thiếu mã nào thì lấy sản phẩm khác cùng danh sách web.
@@ -168,7 +168,7 @@ export const MONTH_PROMOS = {
     {
       group: 'skin', name: 'Gói Bloom Skin', image: 'bloom-skin', alt: 'Làn da sáng mịn, căng bóng — Gói Bloom Skin tại Moana Beauty',
       tagline: 'Da sáng mịn, căng bóng cho mùa tiệc cuối năm',
-      items: ['2 Photoskin', '2 Peel', '2 Phi kim MTS'],
+      items: ['2 Photoskin', '2 Peel', '2 MTS'],
       sessions: 6, listPrice: 11400000, price: 6000000,
     },
     {
